@@ -15,9 +15,9 @@ The spec describes the *system*. Catalogue content (exercises, muscles, images) 
 
 ## Product constraints (non-negotiable)
 
-- Android only, single user. **English** for code, comments, commits and asset names. The UI is English today; French and Spanish are planned in v1.0.x (Notion > Features > Languages), so keep every UI string in the central strings file.
+- Android only, single user. **English** for code, comments, commits and asset names. The UI is English; other languages are v2 (Notion > Features > Languages), but keep every UI string in the central strings file anyway.
 - **Offline-first**: every feature works with no network and no account. The UI reads and writes only the local database.
-- No account in v1. Cloud backup (Firebase, optional Google sign-in) comes after v1.0, but all synced-table conventions apply from day one so it needs no migration.
+- **Personal app**: v1.x is for the owner only and their usage has priority. Everything about deployment (cloud backup and accounts, languages, compliance, store) is **v2**: later or never. No account in v1, but all synced-table conventions apply from day one so sync needs no migration.
 - **Nothing hard-coded that the user manages**: exercises, muscles and load units are database rows. Only `kg` is a built-in unit.
 - Load units are never converted.
 
@@ -31,8 +31,8 @@ The spec describes the *system*. Catalogue content (exercises, muscles, images) 
 | Navigation | `go_router`: StatefulShellRoute for the 4 tabs (Today, Program, Progress, Profile) + full-screen workout routes |
 | Local DB | Drift (SQLite) with versioned migrations and schema dumps |
 | Models | `freezed` + `json_serializable` |
-| Cloud (after v1.0) | Firebase Auth (Google), Cloud Firestore (row mirror), Cloud Storage (user images) |
-| Background (after v1.0) | `workmanager` (periodic sync) |
+| Cloud (v2) | Firebase Auth (Google), Cloud Firestore (row mirror), Cloud Storage (user images) |
+| Background (v2) | `workmanager` (periodic sync) |
 | Notifications | `flutter_local_notifications` (rest timer: ongoing countdown + alert at the end; reminders: one-shot alarms in their own channel) |
 | Charts | `fl_chart` |
 | Images | `image_picker` + compression (max 1080 px, JPEG) |
@@ -65,7 +65,7 @@ assets/
 - Every synced table has `id` (UUID v7), `created_at`, `updated_at` (UTC), `deleted_at` (soft delete); writes go through repositories that set them.
 - Each logged set is persisted immediately (crash safety); a workout must survive app kill and reboot.
 - Seed import: insert new `seed_key`s; update existing seeded rows only if `user_modified` is false; never re-create rows the user deleted.
-- Sync (after v1.0): push dirty rows, pull `updated_at > last_pulled_at`, last write wins per row; Firestore offline cache disabled; paths `users/{uid}/{table}/{id}` and `users/{uid}/images/{id}`.
+- Sync (v2): push dirty rows, pull `updated_at > last_pulled_at`, last write wins per row; Firestore offline cache disabled; paths `users/{uid}/{table}/{id}` and `users/{uid}/images/{id}`.
 - Strings are centralised (one place), so they can be translated later.
 
 ## Conventions
@@ -101,8 +101,9 @@ Details and status are in the Notion **Development** database.
 | 0.6 | M5 Profile | Bodyweight, stats summary, complete Settings |
 | 1.0 | M6 Release | Icon, splash, polish, signed APK in a GitHub release, README build section |
 | 1.0.x | Fixes and small changes | 1.0.1 fixes, 1.0.2 icon, 1.0.4 Reminders (training + weigh-in, Settings › Reminders); the line stays open |
-| 1.1 | Cloud sync | Auth, sync, image storage, background sync, restore |
-| 1.2+ | Later | Progress photos → supersets, media controls, export/import |
+| 1.0.x | Catalogue review (next) | Every pre-filled exercise reviewed with the owner; seed version 2 imported without overwriting their edits |
+| 1.1+ | Later | Progress photos (local) → supersets, media controls, export/import |
+| 2.x | Deployment (later or never) | Cloud sync (2.1), languages (2.2), compliance, store |
 
 ## Session workflow
 

@@ -20,7 +20,7 @@ A "master" session coordinates the work and the move from one session to the nex
 - **Notion (master spec):** https://app.notion.com/p/40481ac8bb2b80f0be49f0e0e814be30
   - **Features**: one toggle per feature (MVP / Later / Dropped)
   - **Screens & Navigation**: navigation diagram + one toggle per screen, with the mapping from the old Figma
-  - **Data & Sync**: the four data layers, tables, seed rules, images, derived data, cloud sync (after v1.0)
+  - **Data & Sync**: the four data layers, tables, seed rules, images, derived data, cloud sync (v2)
   - **Technical**: stack, architecture, seed file format, testing, decisions log
   - **Development** database: specs, design, data task, M0–M6, later items; sorted by version, so the first row not Done is the next step
 - **Figma:** https://www.figma.com/design/ut2qBne1bdpEzGoDeNldNK/My-Bodybuilding-Program (file key `ut2qBne1bdpEzGoDeNldNK`)
@@ -29,7 +29,7 @@ A "master" session coordinates the work and the move from one session to the nex
 
 ## Key decisions (details in Notion)
 
-- **Basics:** English only, single user, Android/Flutter, offline-first. No account in v1; Firebase backup with optional Google sign-in comes right after v1.0 (data is sync-ready from day one).
+- **Basics:** English only, single user, Android/Flutter, offline-first. No account in v1. v1.x is a personal app (my usage first); cloud backup, languages and anything about deployment are v2, later or never (data stays sync-ready).
 - **Catalogue:** a flat exercise catalogue (name, description, image, reps-or-time measure, muscles) with **no variants, no equipment, no movement patterns**. I can add exercises in the app, with a photo. Exercises are editable; an exercise with history can only be archived. The muscle list ships pre-filled and is editable.
 - **Personal exercise notes** (setup, e.g. "seat 4, pin 7") are kept separate from the catalogue.
 - **Load units** are a user-managed list (kg built in, plus custom units such as "level" with a step and decimals). The unit is chosen per planned set and logged per set, never converted.
@@ -49,7 +49,7 @@ A "master" session coordinates the work and the move from one session to the nex
   - Calendar, plus a weekly streak (≥ N workouts per week, default 3).
 - **Navigation:** 4 tabs, Today · Program · Progress · Profile. Settings opens from Profile. The exercise catalogue lives inside Program.
 - **Profile:** bodyweight log + chart, stats (totals, streaks, this month vs last) and the latest 5 PRs.
-- **Later (after v1.0):** reminders (v1.0.4, done: moved before sync), cloud sync (1.1), progress photos (1.2: pose tags, private, linked bodyweight), then supersets, media controls and export. The 1.0.x line stays open for fixes and small changes.
+- **Later:** reminders (v1.0.4, done), catalogue review (1.0.x, next), progress photos (1.1: pose tags, private, local), then supersets, media controls and export. **v2 = deployment** (cloud sync 2.1, languages 2.2, compliance, store): later or never. The 1.0.x line stays open for fixes and small changes.
 - **Dropped:** music, random session, ~~manual max load~~ (back in v1.0.1 as personal records), fixed weekly split, progression suggestions, variants, equipment, movement patterns, favourites/hidden, warm-up and failure flags, blocks, phases, several programs.
 
 ## Brief for the DESIGN session
@@ -150,7 +150,9 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
 - [x] v1.0.1 fixes (launcher label, icon, empty states, personal records, Bests)
 - [x] v1.0.2 icon (the first icon's hand, chosen from proposals)
 - [x] v1.0.4 Reminders (training + weigh-in) and the Program empty-state icon (`repeat`)
-- [ ] Later items (1.1 Cloud sync ← *next*, 1.2 Progress photos, then supersets, media controls, export/import)
+- [ ] Catalogue review (1.0.x) ← *next*
+- [ ] Later items (1.1 Progress photos, then supersets, media controls, export/import)
+- [ ] v2 Deployment (later or never: cloud sync, languages, compliance, store)
 
 ## App session: current state / next step
 
@@ -186,7 +188,7 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
   - Program empty state icon `replay` → `repeat` (the loop note under the session list still uses `replay`; only the empty state was in scope).
   - Tests: `test/domain/reminders_test.dart` (24), `test/widgets/v104_reminders_test.dart` (9); renders `tool/screenshots/v104_test.dart` → `design/screens/v104_*`. Version `1.0.4+10`.
 
-**Next step:** the later items, in Notion Development order (fixes and small changes go on the 1.0.x line, e.g. 1.0.5): **1.1 Cloud sync** (Firebase Auth with Google, Firestore row mirror, Cloud Storage for user images, background sync with workmanager, restore; Settings › Cloud backup section, designed in `design/screens/settings_cloud-*`). The data layer is already sync-ready (`SyncedTable` columns, `dirty` flag, `SyncMerge`). Needs the owner's Firebase project and `google-services.json` (not committed) before anything can be tested on a device; ask before starting. Set its Notion row to In progress first.
+**Next step:** **Catalogue review** (1.0.x), an interactive session with the owner: review every pre-filled exercise, then ship seed version 2 through the existing seed import (new keys added, unedited seeded rows updated, the owner's edits and deletions never overwritten). Cloud sync moved to v2 (later or never); the data layer stays sync-ready (`SyncedTable` columns, `dirty` flag, `SyncMerge`) and `design/screens/settings_cloud-*` keeps its design.
 
 **UI building blocks (M2):** `lib/app/widgets/`: `ImageWell`, `ExerciseImageView` / `ExerciseThumb` (seed image, user photo or muscle placeholder), `Overline`, `InfoLine`, `PillBadge`, `TabTitle`, `SearchField`, `AppFilterChip`, `BigButton`, `EmptyState`, dialogs (`showConfirmDialog`, `showTextPrompt`, `showAppSnackBar`), value dialogs (`showGoalDialog` for reps/seconds/rest with optional "max", `showLoadDialog`). Tonal buttons use `AppTheme.tonal(colors)` (the M3 `FilledButton.tonal` would be yellow here). App bars: back-arrow screens use the theme's title spacing (title at 56 dp); tab screens set `titleSpacing: AppSpacing.lg`. Strings are all in `lib/app/strings.dart`.
 
