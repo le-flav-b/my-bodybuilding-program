@@ -49,7 +49,7 @@ A "master" session coordinates the work and the move from one session to the nex
   - Calendar, plus a weekly streak (≥ N workouts per week, default 3).
 - **Navigation:** 4 tabs, Today · Program · Progress · Profile. Settings opens from Profile. The exercise catalogue lives inside Program.
 - **Profile:** bodyweight log + chart, stats (totals, streaks, this month vs last) and the latest 5 PRs.
-- **Later:** reminders (v1.0.4, done), catalogue review (v1.0.5, done), progress photos (1.1: pose tags, private, local), then supersets, media controls and export. **v2 = deployment** (cloud sync 2.1, languages 2.2, compliance, store): later or never. The 1.0.x line stays open for fixes and small changes.
+- **Later:** reminders (v1.0.4, done), catalogue review (v1.0.5, done), export / import backup (1.0.6, next), progress photos (1.1: pose tags, private, local), then supersets and media controls. **v2 = deployment** (cloud sync 2.1, languages 2.2, compliance, store): later or never. The 1.0.x line stays open for fixes and small changes.
 - **Dropped:** music, random session, ~~manual max load~~ (back in v1.0.1 as personal records), fixed weekly split, progression suggestions, variants, ~~equipment, movement patterns~~ (back in v1.0.5 as tags and catalogue groups), favourites/hidden, warm-up and failure flags, blocks, phases, several programs.
 
 ## Brief for the DESIGN session
@@ -151,7 +151,8 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
 - [x] v1.0.2 icon (the first icon's hand, chosen from proposals)
 - [x] v1.0.4 Reminders (training + weigh-in) and the Program empty-state icon (`repeat`)
 - [x] Catalogue review (v1.0.5): seed v2, equipment + movements, two images per exercise
-- [ ] Later items (1.1 Progress photos, then supersets, media controls, export/import) ← *next*
+- [ ] Export / import backup (1.0.6) ← *next*
+- [ ] Later items (1.1 Progress photos, then supersets, media controls)
 - [ ] v2 Deployment (later or never: cloud sync, languages, compliance, store)
 
 ## App session: current state / next step
@@ -195,7 +196,7 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
   - **UI**: catalogue and picker grouped by movement (`groupByMovement`: A–Z, "Other" last), equipment chip row (any-of within a row, AND between rows), search on names, aliases and movement names (`filterExercises`). `AlternatingExerciseImages` (`app/widgets/`): 1 s per image, 300 ms crossfade, tap pauses (pause glyph), swipe switches + pauses, reduce motion → side by side, one image → still; used in Exercise detail (240) and the player (full-width 200 block, collapsible to a 96 thumbnail via `playerImagesExpandedProvider`; timed view 72). `ImageWell` and the `imageWell` token are gone: seed images sit on the surface; photos/placeholders are clipped tiles. Exercise detail shows "movement · equipment" and "Also called". Exercise edit: Start / End photo tiles (sheet Camera / Gallery / Remove; removing Start moves End up), Movement field (sheet with None / New movement… / list), Equipment chips in pick order (star = main). Settings › Library: Muscles, Equipment, Movements share `TagListScreen(kind:)` (`/settings/muscles`, `/settings/equipment`, `/settings/movements`).
   - Tests: `test/widgets/v105_catalogue_test.dart`, `test/domain/catalogue_browse_test.dart`, `test/core/db/seed_keys_test.dart`, migration v2 → v3, seed import of the shipped seed. Widget tests use the v2 keys (`DemoData`), and `test/helpers/reveal.dart` scrolls lazily built rows into view (the longer Settings and edit screens). Version `1.0.5+11`.
 
-**Next step:** **1.1 Progress photos** (Notion > Development), then supersets, media controls, export/import. The 1.0.x line stays open for fixes. Catalogue content changes go through `tools/seed/` with a new seed version (keys stay; new keys get appended to the registry). Cloud sync moved to v2 (later or never); the data layer stays sync-ready (`SyncedTable` columns, `dirty` flag, `SyncMerge`) and `design/screens/settings_cloud-*` keeps its design.
+**Next step:** **1.0.6 Export / import (backup)** (Notion > Development and Features > Export / import): with cloud sync in v2, this is the only protection of the owner's data. Then 1.1 Progress photos, supersets, media controls. The 1.0.x line stays open for fixes. Catalogue content changes go through `tools/seed/` with a new seed version (keys stay; new keys get appended to the registry). Cloud sync moved to v2 (later or never); the data layer stays sync-ready (`SyncedTable` columns, `dirty` flag, `SyncMerge`) and `design/screens/settings_cloud-*` keeps its design.
 
 **UI building blocks (M2):** `lib/app/widgets/`: `ExerciseImageView` / `ExerciseThumb` (seed image, user photo or muscle placeholder; `ImageWell` removed in v1.0.5), `AlternatingExerciseImages` (v1.0.5), `Overline`, `InfoLine`, `PillBadge`, `TabTitle`, `SearchField`, `AppFilterChip`, `BigButton`, `EmptyState`, dialogs (`showConfirmDialog`, `showTextPrompt`, `showAppSnackBar`), value dialogs (`showGoalDialog` for reps/seconds/rest with optional "max", `showLoadDialog`). Tonal buttons use `AppTheme.tonal(colors)` (the M3 `FilledButton.tonal` would be yellow here). App bars: back-arrow screens use the theme's title spacing (title at 56 dp); tab screens set `titleSpacing: AppSpacing.lg`. Strings are all in `lib/app/strings.dart`.
 
