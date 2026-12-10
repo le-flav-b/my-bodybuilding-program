@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_bodybuilding_program/core/db/app_database.dart';
 import 'package:my_bodybuilding_program/core/utils/ids.dart';
 import 'package:my_bodybuilding_program/features/catalogue/data/catalogue_repository.dart';
+import 'package:my_bodybuilding_program/features/catalogue/domain/catalogue.dart';
 import 'package:my_bodybuilding_program/features/profile/data/body_weight_repository.dart';
 import 'package:my_bodybuilding_program/features/program/data/program_repository.dart';
 import 'package:my_bodybuilding_program/features/progress/data/history_repository.dart';
@@ -14,9 +15,12 @@ import 'package:my_bodybuilding_program/features/settings/data/units_repository.
 
 import 'migrations/generated/schema.dart';
 import 'migrations/generated/schema_v1.dart' as v1;
+import 'migrations/generated/schema_v2.dart' as v2;
 
 /// v1.0.0 → v1.0.1: schema 1 → 2 adds `personal_records`. The phone already
 /// holds real v1 data: every row must survive, unchanged.
+/// v1.0.4 → v1.0.5: schema 2 → 3 adds equipment, movements and the exercise
+/// columns; also additive only (the owner reinstalls, but it must work).
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   late SchemaVerifier verifier;
@@ -223,7 +227,7 @@ void main() {
       clock: () => DateTime.utc(2026, 11, 20),
     );
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 2);
+    await verifier.migrateAndValidate(db, db.schemaVersion);
     final after = await _counts(db);
     expect(after, before);
     expect(after.values.every((n) => n > 0), isTrue);
@@ -265,6 +269,106 @@ void main() {
     );
     expect((await records.getRecords()).single.load, 100);
     expect(await catalogue.exerciseHasHistory('ex-bench'), isTrue);
+  });
+
+  test('v2 → v3 keeps every v2 row and adds equipment and movements', () async {
+    const t = '2026-12-01T18:00:00.000Z';
+    final schema = await verifier.schemaAt(2);
+    final old = v2.DatabaseAtV2(schema.newConnection());
+    await old.batch((b) {
+      b
+        ..insert(
+          old.muscles,
+          v2.MusclesCompanion.insert(
+            id: 'm-chest',
+            createdAt: t,
+            updatedAt: t,
+            name: 'Chest',
+          ),
+        )
+        ..insert(
+          old.exercises,
+          v2.ExercisesCompanion.insert(
+            id: 'ex-bench',
+            createdAt: t,
+            updatedAt: t,
+            name: 'Bench press',
+            measure: 'reps',
+            image: const Value('user:bench.jpg'),
+          ),
+        )
+        ..insert(
+          old.exerciseMuscles,
+          v2.ExerciseMusclesCompanion.insert(
+            id: 'em-1',
+            createdAt: t,
+            updatedAt: t,
+            exerciseId: 'ex-bench',
+            muscleId: 'm-chest',
+            role: 'primary',
+          ),
+        )
+        ..insert(
+          old.personalRecords,
+          v2.PersonalRecordsCompanion.insert(
+            id: 'pr-1',
+            createdAt: t,
+            updatedAt: t,
+            exerciseId: 'ex-bench',
+            achievedAt: t,
+            reps: const Value(20),
+          ),
+        );
+    });
+    final before = await _counts(old);
+    await old.close();
+
+    final db = AppDatabase(
+      schema.newConnection(),
+      clock: () => DateTime.utc(2026, 12, 10),
+    );
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 3);
+    // Opening adds the built-in kg unit and program, nothing else.
+    expect(await _counts(db), {...before, 'load_units': 1, 'programs': 1});
+
+    DateTime clock() => DateTime.utc(2026, 12, 10);
+    final catalogue = CatalogueRepository(db, clock, newId);
+    final bench = (await catalogue.getExercise('ex-bench'))!;
+    expect(bench.image, const UserImage('bench.jpg'));
+    expect(bench.endImage, isNull);
+    expect(bench.movementId, isNull);
+    expect(bench.equipmentIds, isEmpty);
+    expect(bench.aliases, isEmpty);
+    expect(bench.primaryMuscleIds, ['m-chest']);
+    expect(
+      (await PersonalRecordsRepository(
+        db,
+        clock,
+        newId,
+      ).getRecords()).single.reps,
+      20,
+    );
+
+    // The new tables work on the migrated database.
+    final barbell = await catalogue.addEquipment('Barbell');
+    final press = await catalogue.addMovement('Bench press');
+    await catalogue.updateExercise(
+      'ex-bench',
+      ExerciseDraft(
+        name: bench.name,
+        measure: bench.measure,
+        image: bench.image,
+        endImage: const UserImage('bench_end.jpg'),
+        movementId: press,
+        equipmentIds: [barbell],
+        primaryMuscleIds: bench.primaryMuscleIds,
+      ),
+    );
+    final after = (await catalogue.getExercise('ex-bench'))!;
+    expect(after.movementId, press);
+    expect(after.equipmentIds, [barbell]);
+    expect(after.endImage, const UserImage('bench_end.jpg'));
   });
 }
 

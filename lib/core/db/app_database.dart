@@ -20,8 +20,11 @@ part 'app_database.g.dart';
 @DriftDatabase(
   tables: [
     Muscles,
+    Equipment,
+    Movements,
     Exercises,
     ExerciseMuscles,
+    ExerciseEquipment,
     ExerciseNotes,
     LoadUnits,
     BodyWeights,
@@ -54,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   final Clock _clock;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -64,6 +67,16 @@ class AppDatabase extends _$AppDatabase {
       from1To2: (m, schema) async {
         await m.createTable(schema.personalRecords);
         await m.createIndex(schema.personalRecordsExercise);
+      },
+      // v1.0.5: equipment and movements. Adds tables and columns only.
+      from2To3: (m, schema) async {
+        await m.createTable(schema.equipment);
+        await m.createTable(schema.movements);
+        await m.addColumn(schema.exercises, schema.exercises.imageEnd);
+        await m.addColumn(schema.exercises, schema.exercises.movementId);
+        await m.addColumn(schema.exercises, schema.exercises.aliases);
+        await m.createTable(schema.exerciseEquipment);
+        await m.createIndex(schema.exerciseEquipmentExercise);
       },
     ),
     beforeOpen: (details) async {

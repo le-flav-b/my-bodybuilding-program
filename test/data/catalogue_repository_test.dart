@@ -46,6 +46,112 @@ void main() {
     });
   });
 
+  group('equipment and movements', () {
+    test('add, rename and hide keep a stable id', () async {
+      final bar = await env.catalogue.addEquipment(' Barbell ');
+      final band = await env.catalogue.addEquipment('Band');
+      await env.catalogue.renameEquipment(bar, 'Olympic bar');
+      await env.catalogue.setEquipmentHidden(band, hidden: true);
+      final equipment = await env.catalogue.getEquipment();
+      expect(equipment.map((q) => q.id), [bar, band]);
+      expect(equipment.first.name, 'Olympic bar');
+      expect(equipment.first.userModified, isTrue);
+      expect(equipment.last.hidden, isTrue);
+
+      final squat = await env.catalogue.addMovement('Squat');
+      final bench = await env.catalogue.addMovement('bench press');
+      await env.catalogue.renameMovement(squat, 'Squats');
+      await env.catalogue.setMovementHidden(bench, hidden: true);
+      final movements = await env.catalogue.getMovements();
+      // A–Z, case-insensitive.
+      expect(movements.map((v) => v.name), ['bench press', 'Squats']);
+      expect(movements.first.hidden, isTrue);
+    });
+
+    test('in use: counted, and can only be hidden', () async {
+      final bar = await env.catalogue.addEquipment('Barbell');
+      final bench = await env.catalogue.addEquipment('Bench');
+      final unused = await env.catalogue.addEquipment('Unused');
+      final press = await env.catalogue.addMovement('Bench press');
+      final spare = await env.catalogue.addMovement('Spare');
+      await env.catalogue.createExercise(
+        ExerciseDraft(
+          name: 'Bench',
+          measure: Measure.reps,
+          movementId: press,
+          equipmentIds: [bar, bench],
+        ),
+      );
+      expect(await env.catalogue.exerciseCountByEquipment(), {
+        bar: 1,
+        bench: 1,
+      });
+      expect(await env.catalogue.exerciseCountByMovement(), {press: 1});
+      await expectLater(
+        env.catalogue.deleteEquipment(bar),
+        throwsA(isA<InUseException>()),
+      );
+      await expectLater(
+        env.catalogue.deleteMovement(press),
+        throwsA(isA<InUseException>()),
+      );
+      await env.catalogue.deleteEquipment(unused);
+      await env.catalogue.deleteMovement(spare);
+      expect(await env.catalogue.getEquipment(), hasLength(2));
+      expect(await env.catalogue.getMovements(), hasLength(1));
+    });
+
+    test(
+      'an exercise keeps its equipment order, movement and two images',
+      () async {
+        final bar = await env.catalogue.addEquipment('Barbell');
+        final bench = await env.catalogue.addEquipment('Bench');
+        final rack = await env.catalogue.addEquipment('Rack');
+        final press = await env.catalogue.addMovement('Bench press');
+        final id = await env.catalogue.createExercise(
+          ExerciseDraft(
+            name: 'Bench',
+            measure: Measure.reps,
+            movementId: press,
+            equipmentIds: [bench, bar],
+            image: const UserImage('start.jpg'),
+            endImage: const UserImage('end.jpg'),
+          ),
+        );
+        var exercise = (await env.catalogue.getExercise(id))!;
+        expect(exercise.equipmentIds, [bench, bar]);
+        expect(exercise.movementId, press);
+        expect(exercise.images, const [
+          UserImage('start.jpg'),
+          UserImage('end.jpg'),
+        ]);
+
+        // Rewriting reuses rows: no duplicates, order and removals applied.
+        await env.catalogue.updateExercise(
+          id,
+          ExerciseDraft(
+            name: 'Bench',
+            measure: Measure.reps,
+            equipmentIds: [rack],
+            endImage: const UserImage('end.jpg'),
+          ),
+        );
+        exercise = (await env.catalogue.getExercise(id))!;
+        expect(exercise.equipmentIds, [rack]);
+        expect(exercise.movementId, isNull);
+        // A lone end image becomes the start image.
+        expect(exercise.image, const UserImage('end.jpg'));
+        expect(exercise.endImage, isNull);
+        final rows = await env.db.select(env.db.exerciseEquipment).get();
+        expect(rows, hasLength(2));
+        expect(rows.where((r) => r.deletedAt == null), hasLength(1));
+
+        await env.catalogue.deleteExercise(id);
+        expect(await env.catalogue.exerciseCountByEquipment(), isEmpty);
+      },
+    );
+  });
+
   group('exercises', () {
     test('creates one of my own exercises with muscles and a photo', () async {
       final chest = await env.catalogue.addMuscle('Chest');

@@ -24,7 +24,7 @@ void main() {
     });
 
     test('every dumped version has a migration test path', () {
-      expect(GeneratedHelper.versions.last, 2);
+      expect(GeneratedHelper.versions.last, 3);
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       expect(db.schemaVersion, GeneratedHelper.versions.last);

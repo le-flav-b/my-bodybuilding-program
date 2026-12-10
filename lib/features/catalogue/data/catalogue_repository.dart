@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:my_bodybuilding_program/core/db/app_database.dart';
+import 'package:my_bodybuilding_program/core/db/daos/exercise_links.dart';
 import 'package:my_bodybuilding_program/core/db/database_provider.dart';
 import 'package:my_bodybuilding_program/core/utils/clock.dart';
 import 'package:my_bodybuilding_program/core/utils/ids.dart';
@@ -20,11 +23,12 @@ class InUseException implements Exception {
 
 /// Catalogue layer (exercises, muscles) and the personal exercise notes.
 class CatalogueRepository {
-  new(this._db, this._clock, this._newId);
+  new(this._db, this._clock, this._newId) : _links = ExerciseLinks(_db, _newId);
 
   final AppDatabase _db;
   final Clock _clock;
   final IdGenerator _newId;
+  final ExerciseLinks _links;
 
   // ---------------------------------------------------------------- muscles
 
@@ -96,41 +100,207 @@ class CatalogueRepository {
   Stream<Map<String, int>> watchExerciseCountByMuscle() => _db.catalogueDao
       .watching([_db.exercises, _db.exerciseMuscles], exerciseCountByMuscle);
 
+  // -------------------------------------------------------------- equipment
+
+  /// Every equipment entry (hidden ones included), in display order.
+  Stream<List<EquipmentItem>> watchEquipment() =>
+      _db.catalogueDao.watching([_db.equipment], getEquipment);
+
+  Future<List<EquipmentItem>> getEquipment() async => [
+    for (final row in await _db.catalogueDao.allEquipment())
+      EquipmentItem(
+        id: row.id,
+        name: row.name,
+        hidden: row.hidden,
+        seedKey: row.seedKey,
+        userModified: row.userModified,
+        position: row.position,
+      ),
+  ];
+
+  Future<String> addEquipment(String name) async {
+    final id = _newId();
+    await _db.catalogueDao.insertSynced(
+      _db.equipment,
+      EquipmentCompanion(
+        id: Value(id),
+        name: Value(name.trim()),
+        position: Value(await _db.catalogueDao.nextEquipmentPosition()),
+      ),
+      _clock(),
+    );
+    return id;
+  }
+
+  Future<void> renameEquipment(String id, String name) =>
+      _db.catalogueDao.patch(
+        _db.equipment,
+        id,
+        EquipmentCompanion(
+          name: Value(name.trim()),
+          userModified: const Value(true),
+        ),
+        _clock(),
+      );
+
+  Future<void> setEquipmentHidden(String id, {required bool hidden}) =>
+      _db.catalogueDao.patch(
+        _db.equipment,
+        id,
+        EquipmentCompanion(
+          hidden: Value(hidden),
+          userModified: const Value(true),
+        ),
+        _clock(),
+      );
+
+  /// Deletes an equipment entry no exercise uses; one in use can only be
+  /// hidden.
+  Future<void> deleteEquipment(String id) async {
+    if (((await exerciseCountByEquipment())[id] ?? 0) > 0) {
+      throw const InUseException(
+        'This equipment is used by exercises; hide it instead.',
+      );
+    }
+    await _db.catalogueDao.softDelete(_db.equipment, id, _clock());
+  }
+
+  /// Number of exercises (archived ones included) using each equipment.
+  Future<Map<String, int>> exerciseCountByEquipment() async {
+    final exerciseIds = {
+      for (final e in await _db.catalogueDao.allExercises()) e.id,
+    };
+    final counts = <String, int>{};
+    for (final link in await _db.catalogueDao.equipmentLinks()) {
+      if (!exerciseIds.contains(link.exerciseId)) continue;
+      counts.update(link.equipmentId, (c) => c + 1, ifAbsent: () => 1);
+    }
+    return counts;
+  }
+
+  Stream<Map<String, int>> watchExerciseCountByEquipment() =>
+      _db.catalogueDao.watching([
+        _db.exercises,
+        _db.exerciseEquipment,
+      ], exerciseCountByEquipment);
+
+  // -------------------------------------------------------------- movements
+
+  /// Every movement (hidden ones included), A–Z.
+  Stream<List<Movement>> watchMovements() =>
+      _db.catalogueDao.watching([_db.movements], getMovements);
+
+  Future<List<Movement>> getMovements() async => [
+    for (final row in await _db.catalogueDao.allMovements())
+      Movement(
+        id: row.id,
+        name: row.name,
+        hidden: row.hidden,
+        seedKey: row.seedKey,
+        userModified: row.userModified,
+      ),
+  ];
+
+  Future<String> addMovement(String name) async {
+    final id = _newId();
+    await _db.catalogueDao.insertSynced(
+      _db.movements,
+      MovementsCompanion(id: Value(id), name: Value(name.trim())),
+      _clock(),
+    );
+    return id;
+  }
+
+  Future<void> renameMovement(String id, String name) => _db.catalogueDao.patch(
+    _db.movements,
+    id,
+    MovementsCompanion(
+      name: Value(name.trim()),
+      userModified: const Value(true),
+    ),
+    _clock(),
+  );
+
+  Future<void> setMovementHidden(String id, {required bool hidden}) =>
+      _db.catalogueDao.patch(
+        _db.movements,
+        id,
+        MovementsCompanion(
+          hidden: Value(hidden),
+          userModified: const Value(true),
+        ),
+        _clock(),
+      );
+
+  /// Deletes a movement no exercise uses; one in use can only be hidden.
+  Future<void> deleteMovement(String id) async {
+    if (((await exerciseCountByMovement())[id] ?? 0) > 0) {
+      throw const InUseException(
+        'This movement is used by exercises; hide it instead.',
+      );
+    }
+    await _db.catalogueDao.softDelete(_db.movements, id, _clock());
+  }
+
+  /// Number of exercises (archived ones included) under each movement.
+  Future<Map<String, int>> exerciseCountByMovement() async {
+    final counts = <String, int>{};
+    for (final e in await _db.catalogueDao.allExercises()) {
+      final id = e.movementId;
+      if (id == null) continue;
+      counts.update(id, (c) => c + 1, ifAbsent: () => 1);
+    }
+    return counts;
+  }
+
+  Stream<Map<String, int>> watchExerciseCountByMovement() =>
+      _db.catalogueDao.watching([_db.exercises], exerciseCountByMovement);
+
   // -------------------------------------------------------------- exercises
 
   /// Every exercise, archived ones included.
   Stream<List<Exercise>> watchExercises() => _db.catalogueDao.watching([
     _db.exercises,
     _db.exerciseMuscles,
+    _db.exerciseEquipment,
   ], getExercises);
 
   Future<List<Exercise>> getExercises() async {
-    final links = await _db.catalogueDao.muscleLinks();
-    final byExercise = <String, List<ExerciseMuscleRow>>{};
-    for (final link in links) {
-      byExercise.putIfAbsent(link.exerciseId, () => []).add(link);
+    final muscles = <String, List<ExerciseMuscleRow>>{};
+    for (final link in await _db.catalogueDao.muscleLinks()) {
+      muscles.putIfAbsent(link.exerciseId, () => []).add(link);
+    }
+    final equipment = <String, List<String>>{};
+    for (final link in await _db.catalogueDao.equipmentLinks()) {
+      equipment.putIfAbsent(link.exerciseId, () => []).add(link.equipmentId);
     }
     return [
       for (final row in await _db.catalogueDao.allExercises())
-        _exercise(row, byExercise[row.id] ?? const []),
+        _exercise(row, muscles[row.id] ?? const [], equipment[row.id]),
     ];
   }
 
   Stream<Exercise?> watchExercise(String id) => _db.catalogueDao.watching([
     _db.exercises,
     _db.exerciseMuscles,
+    _db.exerciseEquipment,
   ], () => getExercise(id));
 
   Future<Exercise?> getExercise(String id) async {
     final row = await _db.catalogueDao.exerciseById(id);
     if (row == null) return null;
-    return _exercise(row, await _db.catalogueDao.muscleLinks(exerciseId: id));
+    return _exercise(row, await _db.catalogueDao.muscleLinks(exerciseId: id), [
+      for (final link in await _db.catalogueDao.equipmentLinks(exerciseId: id))
+        link.equipmentId,
+    ]);
   }
 
   /// Adds one of the user's own exercises.
-  Future<String> createExercise(ExerciseDraft draft) async {
+  Future<String> createExercise(ExerciseDraft input) async {
+    final draft = input.normalized;
     final id = _newId();
     await _db.transaction(() async {
+      final now = _clock();
       await _db.catalogueDao.insertSynced(
         _db.exercises,
         ExercisesCompanion(
@@ -138,33 +308,40 @@ class CatalogueRepository {
           name: Value(draft.name.trim()),
           description: Value(draft.description.trim()),
           image: Value(draft.image?.raw),
+          imageEnd: Value(draft.endImage?.raw),
+          movementId: Value(draft.movementId),
           measure: Value(draft.measure),
         ),
-        _clock(),
+        now,
       );
-      await _setMuscles(id, draft.primaryMuscleIds, draft.secondaryMuscleIds);
+      await _setLinks(id, draft, now);
     });
     return id;
   }
 
   /// Edits an exercise. A pre-filled one becomes user-modified, so a seed
   /// update never overwrites it. History follows the id, not the name.
-  Future<void> updateExercise(String id, ExerciseDraft draft) =>
-      _db.transaction(() async {
-        await _db.catalogueDao.patch(
-          _db.exercises,
-          id,
-          ExercisesCompanion(
-            name: Value(draft.name.trim()),
-            description: Value(draft.description.trim()),
-            image: Value(draft.image?.raw),
-            measure: Value(draft.measure),
-            userModified: const Value(true),
-          ),
-          _clock(),
-        );
-        await _setMuscles(id, draft.primaryMuscleIds, draft.secondaryMuscleIds);
-      });
+  Future<void> updateExercise(String id, ExerciseDraft input) {
+    final draft = input.normalized;
+    return _db.transaction(() async {
+      final now = _clock();
+      await _db.catalogueDao.patch(
+        _db.exercises,
+        id,
+        ExercisesCompanion(
+          name: Value(draft.name.trim()),
+          description: Value(draft.description.trim()),
+          image: Value(draft.image?.raw),
+          imageEnd: Value(draft.endImage?.raw),
+          movementId: Value(draft.movementId),
+          measure: Value(draft.measure),
+          userModified: const Value(true),
+        ),
+        now,
+      );
+      await _setLinks(id, draft, now);
+    });
+  }
 
   /// Hides an exercise from pickers and the list; history and charts keep it.
   Future<void> archiveExercise(String id) => _db.catalogueDao.patch(
@@ -214,6 +391,11 @@ class CatalogueRepository {
         now,
       );
       await _db.catalogueDao.softDeleteWhere(
+        _db.exerciseEquipment,
+        (t) => t.exerciseId.equals(id),
+        now,
+      );
+      await _db.catalogueDao.softDeleteWhere(
         _db.exerciseNotes,
         (t) => t.exerciseId.equals(id),
         now,
@@ -222,58 +404,14 @@ class CatalogueRepository {
     });
   }
 
-  /// Rewrites the muscle links of an exercise, reusing existing rows.
-  Future<void> _setMuscles(
-    String exerciseId,
-    List<String> primary,
-    List<String> secondary,
-  ) async {
-    final now = _clock();
-    final wanted = <(String, MuscleRole, int)>[
-      for (final (i, m) in primary.indexed) (m, MuscleRole.primary, i),
-      for (final (i, m) in secondary.indexed)
-        if (!primary.contains(m)) (m, MuscleRole.secondary, i),
-    ];
-    final slots = await _db.catalogueDao.muscleLinkSlots(exerciseId);
-    for (final (i, (muscleId, role, position)) in wanted.indexed) {
-      if (i < slots.length) {
-        final slot = slots[i];
-        final same =
-            slot.deletedAt == null &&
-            slot.muscleId == muscleId &&
-            slot.role == role &&
-            slot.position == position;
-        if (same) continue;
-        await _db.catalogueDao.patch(
-          _db.exerciseMuscles,
-          slot.id,
-          ExerciseMusclesCompanion(
-            muscleId: Value(muscleId),
-            role: Value(role),
-            position: Value(position),
-            deletedAt: const Value(null),
-          ),
-          now,
-        );
-      } else {
-        await _db.catalogueDao.insertSynced(
-          _db.exerciseMuscles,
-          ExerciseMusclesCompanion(
-            id: Value(_newId()),
-            exerciseId: Value(exerciseId),
-            muscleId: Value(muscleId),
-            role: Value(role),
-            position: Value(position),
-          ),
-          now,
-        );
-      }
-    }
-    for (final slot in slots.skip(wanted.length)) {
-      if (slot.deletedAt == null) {
-        await _db.catalogueDao.softDelete(_db.exerciseMuscles, slot.id, now);
-      }
-    }
+  Future<void> _setLinks(String id, ExerciseDraft draft, DateTime now) async {
+    await _links.setMuscles(
+      id,
+      draft.primaryMuscleIds,
+      draft.secondaryMuscleIds,
+      now,
+    );
+    await _links.setEquipment(id, draft.equipmentIds, now);
   }
 
   // ------------------------------------------------------------------ notes
@@ -325,25 +463,43 @@ class CatalogueRepository {
     position: row.position,
   );
 
-  Exercise _exercise(ExerciseRow row, List<ExerciseMuscleRow> links) =>
-      Exercise(
-        id: row.id,
-        name: row.name,
-        description: row.description,
-        image: ExerciseImage.parse(row.image),
-        measure: row.measure,
-        primaryMuscleIds: [
-          for (final l in links)
-            if (l.role == MuscleRole.primary) l.muscleId,
-        ],
-        secondaryMuscleIds: [
-          for (final l in links)
-            if (l.role == MuscleRole.secondary) l.muscleId,
-        ],
-        seedKey: row.seedKey,
-        userModified: row.userModified,
-        archivedAt: row.archivedAt,
-      );
+  Exercise _exercise(
+    ExerciseRow row,
+    List<ExerciseMuscleRow> links,
+    List<String>? equipmentIds,
+  ) => Exercise(
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    image: ExerciseImage.parse(row.image),
+    endImage: ExerciseImage.parse(row.imageEnd),
+    movementId: row.movementId,
+    equipmentIds: equipmentIds ?? const [],
+    aliases: _aliases(row.aliases),
+    measure: row.measure,
+    primaryMuscleIds: [
+      for (final l in links)
+        if (l.role == MuscleRole.primary) l.muscleId,
+    ],
+    secondaryMuscleIds: [
+      for (final l in links)
+        if (l.role == MuscleRole.secondary) l.muscleId,
+    ],
+    seedKey: row.seedKey,
+    userModified: row.userModified,
+    archivedAt: row.archivedAt,
+  );
+}
+
+List<String> _aliases(String json) {
+  try {
+    return [
+      for (final a in jsonDecode(json) as List<dynamic>)
+        if (a is String) a,
+    ];
+  } on FormatException {
+    return const [];
+  }
 }
 
 @Riverpod(keepAlive: true)
