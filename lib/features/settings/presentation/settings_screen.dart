@@ -9,6 +9,7 @@ import 'package:my_bodybuilding_program/app/theme/app_colors.dart';
 import 'package:my_bodybuilding_program/app/theme/app_theme.dart';
 import 'package:my_bodybuilding_program/app/theme/app_tokens.dart';
 import 'package:my_bodybuilding_program/app/widgets/value_dialogs.dart';
+import 'package:my_bodybuilding_program/features/catalogue/domain/catalogue.dart';
 import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogue_providers.dart';
 import 'package:my_bodybuilding_program/features/program/domain/plan_format.dart';
 import 'package:my_bodybuilding_program/features/settings/domain/app_settings.dart';
@@ -28,6 +29,11 @@ class SettingsScreen extends ConsumerWidget {
     final controller = ref.read(settingsControllerProvider);
     final units = ref.watch(activeLoadUnitsProvider);
     final muscles = ref.watch(visibleMusclesProvider);
+    final equipment = ref.watch(visibleEquipmentProvider);
+    final movements = [
+      for (final v in ref.watch(movementsProvider).value ?? const <Movement>[])
+        if (!v.hidden) v,
+    ];
 
     return Scaffold(
       appBar: AppBar(title: const Text(Strings.settings)),
@@ -97,6 +103,20 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: const Text(Strings.musclesSubtitle),
             trailing: _CountChevron(muscles.length),
             onTap: () => context.push(Routes.muscles),
+          ),
+          ListTile(
+            leading: const Icon(Symbols.fitness_center_rounded),
+            title: const Text(Strings.equipment),
+            subtitle: const Text(Strings.equipmentSubtitle),
+            trailing: _CountChevron(equipment.length),
+            onTap: () => context.push(Routes.equipment),
+          ),
+          ListTile(
+            leading: const Icon(Symbols.category_rounded),
+            title: const Text(Strings.movements),
+            subtitle: const Text(Strings.movementsSubtitle),
+            trailing: _CountChevron(movements.length),
+            onTap: () => context.push(Routes.movements),
           ),
           const SettingsSectionLabel(Strings.workoutSection),
           ListTile(

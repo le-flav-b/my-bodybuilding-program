@@ -7,43 +7,6 @@ import 'package:my_bodybuilding_program/core/images/image_storage.dart';
 import 'package:my_bodybuilding_program/features/catalogue/domain/catalogue.dart';
 import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogue_providers.dart';
 
-/// The white rounded tile behind exercise illustrations, in both themes.
-class ImageWell extends StatelessWidget {
-  const new({
-    required this.child,
-    this.width,
-    this.height,
-    this.radius = AppRadius.md,
-    super.key,
-  });
-
-  final Widget child;
-  final double? width;
-  final double? height;
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) {
-    final isLight = context.theme.brightness == Brightness.light;
-    return Container(
-      width: width,
-      height: height,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: context.appColors.imageWell,
-        borderRadius: BorderRadius.circular(radius),
-      ),
-      foregroundDecoration: isLight
-          ? BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              border: Border.all(color: context.colors.outlineVariant),
-            )
-          : null,
-      child: child,
-    );
-  }
-}
-
 /// Region photos used when an exercise has no image, by the seed key of its
 /// first primary muscle (design/README > Images).
 abstract final class MusclePlaceholder {
@@ -65,6 +28,7 @@ abstract final class MusclePlaceholder {
     'hamstrings': _legs,
     'glutes': _legs,
     'calves': _legs,
+    'adductors': _legs,
     'abs': _abs,
   };
 
@@ -73,12 +37,21 @@ abstract final class MusclePlaceholder {
   static String? assetFor(Muscle? muscle) => _bySeedKey[muscle?.seedKey];
 }
 
-/// The picture of an exercise: bundled illustration, the user's photo, or
-/// the placeholder of its first primary muscle.
+/// One picture of an exercise: a bundled illustration (transparent, drawn
+/// straight on the surface below), the user's photo, or the placeholder of
+/// its first primary muscle. Shows [image], or the start image when null.
 class ExerciseImageView extends ConsumerWidget {
-  const new({required this.exercise, this.labelSize = 9, super.key});
+  const new({
+    required this.exercise,
+    this.image,
+    this.labelSize = 9,
+    super.key,
+  });
 
   final Exercise? exercise;
+
+  /// Which of the exercise's images; its start image when null.
+  final ExerciseImage? image;
 
   /// Font size of the muscle label on the placeholder.
   final double labelSize;
@@ -92,7 +65,7 @@ class ExerciseImageView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final image = exercise?.image;
+    final image = this.image ?? exercise?.image;
     switch (image) {
       case SeedImage():
         return Image.asset(
@@ -172,7 +145,9 @@ class ExerciseImageView extends ConsumerWidget {
   }
 }
 
-/// A square thumbnail of an exercise in an image well.
+/// A square thumbnail of an exercise: its start image. A bundled
+/// illustration sits on the surface; a photo or placeholder is clipped to a
+/// rounded tile.
 class ExerciseThumb extends ConsumerWidget {
   const new({
     required this.exerciseId,
@@ -187,13 +162,14 @@ class ExerciseThumb extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ImageWell(
-      width: size,
-      height: size,
-      radius: radius,
-      child: ExerciseImageView(
-        exercise: ref.watch(exerciseProvider(exerciseId)),
-        labelSize: size >= 64 ? 9 : 8,
+    return SizedBox.square(
+      dimension: size,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: ExerciseImageView(
+          exercise: ref.watch(exerciseProvider(exerciseId)),
+          labelSize: size >= 64 ? 9 : 8,
+        ),
       ),
     );
   }

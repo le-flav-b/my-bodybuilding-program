@@ -66,47 +66,58 @@ class DemoData {
     legsId = await program.createSession('Legs');
 
     await program.savePlan(pullId, [
-      plan(ex('lat_pulldown'), straight(4, reps: 10, load: 50), rest: 120),
-      plan(ex('barbell_row'), straight(4, reps: 8, load: 45), rest: 120),
-      plan(ex('dumbbell_row'), straight(3, reps: 10, load: 18)),
-      plan(ex('reverse_fly'), straight(3, reps: 12, load: 6)),
-      plan(ex('barbell_curl'), straight(3, reps: 10, load: 25)),
-      plan(ex('hammer_curl'), straight(3, reps: 12, load: 10)),
+      plan(
+        ex('lat_pulldown_cable'),
+        straight(4, reps: 10, load: 50),
+        rest: 120,
+      ),
+      plan(ex('row_barbell'), straight(4, reps: 8, load: 45), rest: 120),
+      plan(ex('row_dumbbell_single_arm'), straight(3, reps: 10, load: 18)),
+      plan(ex('reverse_fly_dumbbell'), straight(3, reps: 12, load: 6)),
+      plan(ex('biceps_curl_barbell'), straight(3, reps: 10, load: 25)),
+      plan(ex('biceps_curl_dumbbell_hammer'), straight(3, reps: 12, load: 10)),
     ]);
     await program.savePlan(pushId, [
       plan(
-        ex('barbell_bench_press'),
+        ex('bench_press_barbell'),
         straight(4, reps: 10, load: 40),
         rest: 120,
       ),
-      plan(ex('bench_dip'), const [
+      plan(ex('dip_bench'), const [
         SetTarget(reps: 12),
         SetTarget(reps: 10, load: 5, unitId: FixedIds.kgUnit),
         SetTarget(isMax: true),
       ]),
-      plan(ex('plank'), straight(3, seconds: 45), rest: 60),
-      plan(ex('leg_curl'), [
+      plan(
+        ex('core_hold_bodyweight_plank'),
+        straight(3, seconds: 45),
+        rest: 60,
+      ),
+      plan(ex('leg_curl_machine_lying'), [
         SetTarget(reps: 12, load: 5, unitId: levelUnitId),
         SetTarget(reps: 10, load: 6, unitId: levelUnitId),
         SetTarget(reps: 8, load: 7, unitId: levelUnitId),
       ]),
-      plan(ex('dumbbell_fly'), straight(3, reps: 12, load: 10)),
-      plan(ex('overhead_triceps_extension'), straight(3, reps: 12, load: 15)),
+      plan(ex('chest_fly_dumbbell'), straight(3, reps: 12, load: 10)),
+      plan(
+        ex('triceps_extension_dumbbell_overhead'),
+        straight(3, reps: 12, load: 15),
+      ),
     ]);
     await program.savePlan(legsId, [
-      plan(ex('back_squat'), straight(4, reps: 8, load: 70), rest: 150),
-      plan(ex('lunge'), straight(3, reps: 12, load: 12)),
-      plan(ex('leg_extension'), straight(3, reps: 12, load: 35)),
+      plan(ex('squat_barbell_back'), straight(4, reps: 8, load: 70), rest: 150),
+      plan(ex('lunge_dumbbell_reverse'), straight(3, reps: 12, load: 12)),
+      plan(ex('leg_extension_machine'), straight(3, reps: 12, load: 35)),
       plan(
-        ex('standing_calf_raise'),
+        ex('calf_raise_machine_standing'),
         straight(4, reps: 15, load: 40),
         rest: 60,
       ),
-      plan(ex('wall_sit'), straight(3, seconds: 45), rest: 60),
+      plan(ex('squat_bodyweight_wall_sit'), straight(3, seconds: 45), rest: 60),
     ]);
     await program.setNextSession(pushId);
     await catalogue.saveNote(
-      ex('barbell_bench_press'),
+      ex('bench_press_barbell'),
       'Bench 3rd hole, feet flat, grip on the rings.',
     );
   }

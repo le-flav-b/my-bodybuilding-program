@@ -68,7 +68,7 @@ void main() {
 
     testWidgets('exercise detail ($theme)', (tester) async {
       final (app, demo) = await start(tester);
-      await go(tester, app, Routes.exercise(demo.ex('barbell_bench_press')));
+      await go(tester, app, Routes.exercise(demo.ex('bench_press_barbell')));
       await capture(tester, 'exercise-detail_default_$theme');
     });
 

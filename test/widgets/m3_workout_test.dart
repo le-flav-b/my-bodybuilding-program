@@ -12,6 +12,7 @@ import 'package:my_bodybuilding_program/features/workout/data/workout_repository
 import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
 
 import '../helpers/demo_data.dart';
+import '../helpers/reveal.dart';
 import '../helpers/test_app.dart';
 import '../helpers/workout_data.dart';
 
@@ -67,7 +68,7 @@ void main() {
   }
 
   Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
+    await reveal(tester, finder);
     await tester.tap(finder);
     await app.settle(tester);
   }
@@ -201,8 +202,9 @@ void main() {
       app.clock.advance(const Duration(seconds: 45));
       await tester.pump(const Duration(milliseconds: 200));
       await app.settle(tester);
-      final plank = (await active(tester))!.exercises
-          .firstWhere((e) => e.exerciseId == demo.ex('plank'));
+      final plank = (await active(tester))!.exercises.firstWhere(
+        (e) => e.exerciseId == demo.ex('core_hold_bodyweight_plank'),
+      );
       expect(plank.sets[1].isDone, isTrue);
       expect(plank.sets[1].seconds, 45);
       expect(app.feedback.ticks, greaterThanOrEqualTo(3));
@@ -220,8 +222,9 @@ void main() {
       app.clock.advance(const Duration(seconds: 20));
       await tester.pump(const Duration(milliseconds: 200));
       await tapAndSettle(tester, find.text(Strings.stop));
-      final plank = (await active(tester))!.exercises
-          .firstWhere((e) => e.exerciseId == demo.ex('plank'));
+      final plank = (await active(tester))!.exercises.firstWhere(
+        (e) => e.exerciseId == demo.ex('core_hold_bodyweight_plank'),
+      );
       expect(plank.sets[1].seconds, 20);
     });
 
@@ -248,9 +251,9 @@ void main() {
       await app.settle(tester);
       await tapAndSettle(tester, find.text('Dumbbell bench press').last);
       final detail = (await active(tester))!;
-      expect(detail.exercises.first.exerciseId, demo.ex('barbell_bench_press'));
+      expect(detail.exercises.first.exerciseId, demo.ex('bench_press_barbell'));
       expect(detail.exercises.first.doneCount, 1);
-      expect(detail.exercises[1].exerciseId, demo.ex('dumbbell_bench_press'));
+      expect(detail.exercises[1].exerciseId, demo.ex('bench_press_dumbbell'));
       expect(detail.currentExercise!.id, detail.exercises[1].id);
       expect(find.text('Dumbbell bench press'), findsWidgets);
     });
@@ -279,10 +282,13 @@ void main() {
       await go(tester, Routes.workoutList);
       expect(find.text(Strings.exercisesOf('Push A')), findsOneWidget);
       expect(find.text(Strings.skippedLabel), findsOneWidget);
-      await tapAndSettle(tester, find.text('Leg curl'));
+      await tapAndSettle(tester, find.text('Lying leg curl'));
       await tapAndSettle(tester, find.text(Strings.goToExercise));
       final detail = (await active(tester))!;
-      expect(detail.currentExercise!.exerciseId, demo.ex('leg_curl'));
+      expect(
+        detail.currentExercise!.exerciseId,
+        demo.ex('leg_curl_machine_lying'),
+      );
       expect(find.byTooltip(Strings.leaveWorkout), findsOneWidget);
     });
 
@@ -296,7 +302,7 @@ void main() {
       await go(tester, Routes.workoutList);
       await tapAndSettle(tester, find.text(Strings.finishWorkout));
       expect(find.text(Strings.updateProgramTitle), findsOneWidget);
-      expect(find.text('Leg curl → Leg extension'), findsOneWidget);
+      expect(find.text('Lying leg curl → Leg extension'), findsOneWidget);
       await tapAndSettle(tester, find.text(Strings.update));
       final plan = (await db(
         tester,
@@ -306,7 +312,7 @@ void main() {
       ))!;
       expect(
         plan.exercises.map((e) => e.exerciseId),
-        contains(demo.ex('leg_extension')),
+        contains(demo.ex('leg_extension_machine')),
       );
       expect(find.text(Strings.workoutComplete.toUpperCase()), findsOneWidget);
       expect(find.text('Legs'), findsOneWidget);
@@ -347,7 +353,7 @@ void main() {
         tester,
         () => program.savePlan(demo.pushId, [
           DemoData.plan(
-            demo.ex('barbell_bench_press'),
+            demo.ex('bench_press_barbell'),
             DemoData.straight(2, reps: 10, load: 42.5),
           ),
         ]),
@@ -368,7 +374,7 @@ void main() {
       final history = app.container.read(historyRepositoryProvider);
       final sets = await db(
         tester,
-        () => history.getLoggedSets(exerciseId: demo.ex('barbell_bench_press')),
+        () => history.getLoggedSets(exerciseId: demo.ex('bench_press_barbell')),
       );
       expect(sets.where((s) => s.load == 42.5), hasLength(2));
       final records = Bests.current(sets);

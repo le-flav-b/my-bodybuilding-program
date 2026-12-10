@@ -9,6 +9,7 @@ import 'package:my_bodybuilding_program/features/workout/data/workout_repository
 import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
 
 import '../helpers/demo_data.dart';
+import '../helpers/reveal.dart';
 import '../helpers/test_app.dart';
 import '../helpers/workout_data.dart';
 
@@ -45,7 +46,7 @@ void main() {
   }
 
   Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
+    await reveal(tester, finder);
     await tester.tap(finder);
     await app.settle(tester);
   }
@@ -96,9 +97,9 @@ void main() {
     expect(find.text(Strings.sortedByLastDone), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'curl');
     await app.settle(tester);
-    expect(find.text('Leg curl'), findsOneWidget);
+    expect(find.text('Lying leg curl'), findsOneWidget);
     expect(find.text('Barbell bench press'), findsNothing);
-    await tapAndSettle(tester, find.text('Leg curl'));
+    await tapAndSettle(tester, find.text('Lying leg curl'));
     // Two units: two record tiles and two legend chips.
     expect(find.text(Strings.heaviestIn('kg')), findsOneWidget);
     expect(find.text(Strings.heaviestIn('level')), findsOneWidget);
@@ -175,7 +176,7 @@ void main() {
     app.container.read(routerProvider).pop();
     await app.settle(tester);
 
-    await go(tester, Routes.exercise(demo.ex('barbell_bench_press')));
+    await go(tester, Routes.exercise(demo.ex('bench_press_barbell')));
     await tapAndSettle(tester, find.text(Strings.seeProgress));
     expect(find.textContaining('Heaviest'), findsOneWidget);
   });

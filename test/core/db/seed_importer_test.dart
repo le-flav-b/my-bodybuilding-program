@@ -14,16 +14,34 @@ Map<String, dynamic> _exercise(
   String measure = 'reps',
   List<String> primary = const ['chest'],
   List<String> secondary = const [],
-  String? image,
+  String movement = 'press',
+  List<String> equipment = const ['barbell'],
+  List<String> aliases = const [],
+  String? start,
+  String? end,
 }) => {
   'key': key,
   'name': name ?? 'Exercise $key',
+  'movement': movement,
+  'equipment': equipment,
+  'aliases': aliases,
   'description': description,
   'measure': measure,
   'primary_muscles': primary,
   'secondary_muscles': secondary,
-  'image': image,
+  'images': start == null ? null : {'start': start, 'end': end},
 };
+
+const _equipment = [
+  {'key': 'barbell', 'name': 'Barbell'},
+  {'key': 'dumbbell', 'name': 'Dumbbell'},
+  {'key': 'bench', 'name': 'Bench'},
+];
+
+const _movements = [
+  {'key': 'press', 'name': 'Press'},
+  {'key': 'fly', 'name': 'Fly'},
+];
 
 String _seed(int version, List<Map<String, dynamic>> exercises) => jsonEncode({
   'version': version,
@@ -31,6 +49,8 @@ String _seed(int version, List<Map<String, dynamic>> exercises) => jsonEncode({
     {'key': 'chest', 'name': 'Chest'},
     {'key': 'triceps', 'name': 'Triceps'},
   ],
+  'equipment': _equipment,
+  'movements': _movements,
   'exercises': exercises,
 });
 
@@ -52,16 +72,31 @@ void main() {
       expect(await env.seed.importJson(json, imageExists: imageExists), isTrue);
 
       final muscles = await env.catalogue.getMuscles();
+      final equipment = await env.catalogue.getEquipment();
+      final movements = await env.catalogue.getMovements();
       final exercises = await env.catalogue.getExercises();
-      expect(muscles, hasLength(13));
-      expect(exercises, hasLength(82));
-      expect(exercises.where((e) => e.image != null), hasLength(44));
+      expect(muscles, hasLength(14));
+      expect(equipment, hasLength(37));
+      expect(movements, hasLength(54));
+      expect(exercises, hasLength(427));
+      expect(exercises.where((e) => e.image != null), hasLength(414));
+      expect(exercises.where((e) => e.endImage != null), hasLength(402));
+      expect(exercises.where((e) => e.aliases.isNotEmpty), isNotEmpty);
       expect(muscles.first.name, 'Chest');
-      expect(muscles.map((m) => m.position), List.generate(13, (i) => i));
+      expect(muscles.map((m) => m.position), List.generate(14, (i) => i));
+      expect(equipment.first.name, 'Barbell');
+      expect(equipment.map((q) => q.position), List.generate(37, (i) => i));
+      expect(movements.first.name, 'Back extension');
 
       final muscleIds = {for (final m in muscles) m.id};
+      final equipmentIds = {for (final q in equipment) q.id};
+      final movementIds = {for (final v in movements) v.id};
       for (final e in exercises) {
         expect(e.seedKey, isNotNull);
+        expect(movementIds, contains(e.movementId), reason: e.name);
+        expect(e.equipmentIds, isNotEmpty, reason: e.name);
+        expect(equipmentIds.containsAll(e.equipmentIds), isTrue);
+        if (e.endImage != null) expect(e.image, isNotNull, reason: e.name);
         expect(e.userModified, isFalse);
         expect(e.primaryMuscleIds, isNotEmpty, reason: e.name);
         expect(
@@ -72,19 +107,38 @@ void main() {
           isTrue,
           reason: e.name,
         );
-        if (e.image case final SeedImage image) {
-          expect(File(image.assetPath).existsSync(), isTrue, reason: e.name);
+        for (final image in e.images) {
+          expect(image, isA<SeedImage>());
+          expect(
+            File((image as SeedImage).assetPath).existsSync(),
+            isTrue,
+            reason: e.name,
+          );
         }
       }
 
-      final bench = await byKey('barbell_bench_press');
+      final bench = await byKey('bench_press_barbell');
       final chest = muscles.firstWhere((m) => m.seedKey == 'chest');
+      String equipmentKey(String id) =>
+          equipment.firstWhere((q) => q.id == id).seedKey!;
       expect(bench.name, 'Barbell bench press');
       expect(bench.measure, Measure.reps);
       expect(bench.primaryMuscleIds, [chest.id]);
       expect(bench.secondaryMuscleIds, hasLength(2));
-      expect(bench.image, const SeedImage('barbell_bench_press.webp'));
-      expect((await byKey('plank')).measure, Measure.time);
+      expect(bench.equipmentIds.map(equipmentKey), ['barbell', 'bench']);
+      expect(
+        movements.firstWhere((v) => v.id == bench.movementId).seedKey,
+        'bench_press',
+      );
+      expect(bench.aliases, contains('Flat bench press'));
+      expect(bench.image, const SeedImage('bench_press_barbell_start.webp'));
+      expect(bench.endImage, const SeedImage('bench_press_barbell_end.webp'));
+
+      // A static hold has a start image only.
+      final plank = await byKey('core_hold_bodyweight_plank');
+      expect(plank.measure, Measure.time);
+      expect(plank.image, isNotNull);
+      expect(plank.endImage, isNull);
     });
 
     test('importing the same version again changes nothing', () async {
@@ -137,7 +191,11 @@ void main() {
             name: 'Barbell bench press',
             description: 'Better cues.',
             primary: ['chest', 'triceps'],
-            image: 'bench.webp',
+            movement: 'fly',
+            equipment: ['dumbbell', 'bench'],
+            aliases: ['Flat press'],
+            start: 'bench_start.webp',
+            end: 'bench_end.webp',
           ),
           _exercise('fly'),
           _exercise('dip'),
@@ -146,7 +204,20 @@ void main() {
       final bench = await byKey('bench');
       expect(bench.name, 'Barbell bench press');
       expect(bench.description, 'Better cues.');
-      expect(bench.image, const SeedImage('bench.webp'));
+      expect(bench.image, const SeedImage('bench_start.webp'));
+      expect(bench.endImage, const SeedImage('bench_end.webp'));
+      expect(bench.aliases, ['Flat press']);
+      final fly = (await env.catalogue.getMovements()).firstWhere(
+        (v) => v.seedKey == 'fly',
+      );
+      expect(bench.movementId, fly.id);
+      final equipment = {
+        for (final q in await env.catalogue.getEquipment()) q.id: q.seedKey,
+      };
+      expect(bench.equipmentIds.map((id) => equipment[id]), [
+        'dumbbell',
+        'bench',
+      ]);
       expect(bench.primaryMuscleIds, hasLength(2));
       expect(bench.secondaryMuscleIds, isEmpty);
       expect(bench.userModified, isFalse);
@@ -161,12 +232,18 @@ void main() {
           measure: bench.measure,
           description: 'My cues',
           image: const UserImage('mine.jpg'),
+          equipmentIds: bench.equipmentIds,
           primaryMuscleIds: bench.primaryMuscleIds,
         ),
       );
       await env.seed.importJson(
         _seed(2, [
-          _exercise('bench', name: 'Renamed by the seed', image: 'b.webp'),
+          _exercise(
+            'bench',
+            name: 'Renamed by the seed',
+            start: 'b_start.webp',
+            equipment: ['dumbbell'],
+          ),
           _exercise('fly', name: 'Chest fly'),
           _exercise('dip'),
         ]),
@@ -175,6 +252,7 @@ void main() {
       expect(after.name, 'My bench');
       expect(after.description, 'My cues');
       expect(after.image, const UserImage('mine.jpg'));
+      expect(after.equipmentIds, bench.equipmentIds);
       expect(after.userModified, isTrue);
       // The untouched one still follows the seed.
       expect((await byKey('fly')).name, 'Chest fly');
@@ -200,6 +278,9 @@ void main() {
           env.db.exerciseMuscles,
         )..where((t) => t.exerciseId.equals(dip.id))).go();
         await (env.db.delete(
+          env.db.exerciseEquipment,
+        )..where((t) => t.exerciseId.equals(dip.id))).go();
+        await (env.db.delete(
           env.db.exercises,
         )..where((t) => t.id.equals(dip.id))).go();
         await env.seed.importJson(
@@ -222,6 +303,8 @@ void main() {
             {'key': 'triceps', 'name': 'Tris'},
             {'key': 'back', 'name': 'Back'},
           ],
+          'equipment': _equipment,
+          'movements': _movements,
           'exercises': [
             _exercise('bench'),
             _exercise('row', primary: ['back']),
@@ -252,6 +335,47 @@ void main() {
       );
       expect(await env.catalogue.getExercises(), hasLength(3));
     });
+  });
+
+  test("equipment and movements keep the user's edits and deletions", () async {
+    await env.seed.importJson(_seed(1, [_exercise('bench')]));
+    final barbell = (await env.catalogue.getEquipment()).firstWhere(
+      (q) => q.seedKey == 'barbell',
+    );
+    final dumbbell = (await env.catalogue.getEquipment()).firstWhere(
+      (q) => q.seedKey == 'dumbbell',
+    );
+    final fly = (await env.catalogue.getMovements()).firstWhere(
+      (v) => v.seedKey == 'fly',
+    );
+    await env.catalogue.renameEquipment(barbell.id, 'Olympic bar');
+    await env.catalogue.deleteEquipment(dumbbell.id);
+    await env.catalogue.deleteMovement(fly.id);
+    await env.seed.importJson(
+      jsonEncode({
+        'version': 2,
+        'muscles': [
+          {'key': 'chest', 'name': 'Chest'},
+        ],
+        'equipment': [
+          {'key': 'barbell', 'name': 'Barbell (seed rename)'},
+          {'key': 'dumbbell', 'name': 'Dumbbell'},
+          {'key': 'bench', 'name': 'Flat bench'},
+        ],
+        'movements': [
+          {'key': 'press', 'name': 'Pressing'},
+          {'key': 'fly', 'name': 'Fly'},
+        ],
+        'exercises': [_exercise('bench')],
+      }),
+    );
+    expect((await env.catalogue.getEquipment()).map((q) => q.name), [
+      'Olympic bar',
+      'Flat bench',
+    ]);
+    expect((await env.catalogue.getMovements()).map((v) => v.name), [
+      'Pressing',
+    ]);
   });
 
   test(

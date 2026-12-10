@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:my_bodybuilding_program/core/db/app_database.dart';
+import 'package:my_bodybuilding_program/core/db/daos/exercise_links.dart';
 import 'package:my_bodybuilding_program/core/utils/clock.dart';
 import 'package:my_bodybuilding_program/core/utils/ids.dart';
 import 'package:my_bodybuilding_program/features/catalogue/domain/catalogue.dart';
@@ -41,30 +42,134 @@ class SeedImporter {
       final knownKeys = _decodeKeys(
         await _db.personalDao.setting(SettingKeys.seedKnownKeys),
       );
-      final muscleRows = await _db.catalogueDao.seededMuscles();
-      final exerciseRows = await _db.catalogueDao.seededExercises();
+      final dao = _db.catalogueDao;
+      final muscleRows = await dao.seededMuscles();
+      final equipmentRows = await dao.seededEquipment();
+      final movementRows = await dao.seededMovements();
+      final exerciseRows = await dao.seededExercises();
+      Map<String, SeededRowState> states(
+        Iterable<({String key, bool modified, bool deleted})> rows,
+      ) => {
+        for (final r in rows)
+          r.key: SeededRowState(
+            seedKey: r.key,
+            userModified: r.modified,
+            deleted: r.deleted,
+          ),
+      };
       final plan = planSeedMerge(
         seed: seed,
         knownKeys: knownKeys,
-        muscles: {
+        muscles: states([
           for (final m in muscleRows)
-            m.seedKey!: SeededRowState(
-              seedKey: m.seedKey!,
-              userModified: m.userModified,
+            (
+              key: m.seedKey!,
+              modified: m.userModified,
               deleted: m.deletedAt != null,
             ),
-        },
-        exercises: {
+        ]),
+        equipment: states([
+          for (final q in equipmentRows)
+            (
+              key: q.seedKey!,
+              modified: q.userModified,
+              deleted: q.deletedAt != null,
+            ),
+        ]),
+        movements: states([
+          for (final v in movementRows)
+            (
+              key: v.seedKey!,
+              modified: v.userModified,
+              deleted: v.deletedAt != null,
+            ),
+        ]),
+        exercises: states([
           for (final e in exerciseRows)
-            e.seedKey!: SeededRowState(
-              seedKey: e.seedKey!,
-              userModified: e.userModified,
+            (
+              key: e.seedKey!,
+              modified: e.userModified,
               deleted: e.deletedAt != null,
             ),
-        },
+        ]),
       );
 
-      await _importMuscles(seed, plan, muscleRows, now);
+      // Muscles and equipment keep the seed order (then the user's own).
+      final muscleOrder = {for (final (i, m) in seed.muscles.indexed) m.key: i};
+      for (final m in plan.musclesToInsert) {
+        await dao.insertSynced(
+          _db.muscles,
+          MusclesCompanion(
+            id: Value(_newId()),
+            name: Value(m.name),
+            seedKey: Value(m.key),
+            position: Value(muscleOrder[m.key]!),
+          ),
+          now,
+        );
+      }
+      final muscleById = {for (final m in muscleRows) m.seedKey!: m};
+      for (final m in plan.musclesToUpdate) {
+        final row = muscleById[m.key]!;
+        if (row.name == m.name) continue;
+        await dao.patch(
+          _db.muscles,
+          row.id,
+          MusclesCompanion(name: Value(m.name)),
+          now,
+        );
+      }
+
+      final equipmentOrder = {
+        for (final (i, q) in seed.equipment.indexed) q.key: i,
+      };
+      for (final q in plan.equipmentToInsert) {
+        await dao.insertSynced(
+          _db.equipment,
+          EquipmentCompanion(
+            id: Value(_newId()),
+            name: Value(q.name),
+            seedKey: Value(q.key),
+            position: Value(equipmentOrder[q.key]!),
+          ),
+          now,
+        );
+      }
+      final equipmentByKey = {for (final q in equipmentRows) q.seedKey!: q};
+      for (final q in plan.equipmentToUpdate) {
+        final row = equipmentByKey[q.key]!;
+        if (row.name == q.name) continue;
+        await dao.patch(
+          _db.equipment,
+          row.id,
+          EquipmentCompanion(name: Value(q.name)),
+          now,
+        );
+      }
+
+      for (final v in plan.movementsToInsert) {
+        await dao.insertSynced(
+          _db.movements,
+          MovementsCompanion(
+            id: Value(_newId()),
+            name: Value(v.name),
+            seedKey: Value(v.key),
+          ),
+          now,
+        );
+      }
+      final movementByKey = {for (final v in movementRows) v.seedKey!: v};
+      for (final v in plan.movementsToUpdate) {
+        final row = movementByKey[v.key]!;
+        if (row.name == v.name) continue;
+        await dao.patch(
+          _db.movements,
+          row.id,
+          MovementsCompanion(name: Value(v.name)),
+          now,
+        );
+      }
+
       await _importExercises(plan, exerciseRows, now);
 
       await _db.personalDao.putSetting(
@@ -81,157 +186,95 @@ class SeedImporter {
     return true;
   }
 
-  Future<void> _importMuscles(
-    SeedFile seed,
-    SeedMergePlan plan,
-    List<MuscleRow> existing,
-    DateTime now,
-  ) async {
-    final order = {for (final (i, m) in seed.muscles.indexed) m.key: i};
-    for (final muscle in plan.musclesToInsert) {
-      await _db.catalogueDao.insertSynced(
-        _db.muscles,
-        MusclesCompanion(
-          id: Value(_newId()),
-          name: Value(muscle.name),
-          seedKey: Value(muscle.key),
-          position: Value(order[muscle.key]!),
-        ),
-        now,
-      );
-    }
-    final rows = {for (final m in existing) m.seedKey!: m};
-    for (final muscle in plan.musclesToUpdate) {
-      final row = rows[muscle.key]!;
-      if (row.name == muscle.name) continue;
-      await _db.catalogueDao.patch(
-        _db.muscles,
-        row.id,
-        MusclesCompanion(name: Value(muscle.name)),
-        now,
-      );
-    }
-  }
-
   Future<void> _importExercises(
     SeedMergePlan plan,
     List<ExerciseRow> existing,
     DateTime now,
   ) async {
-    // Seed key → id of the muscles that still exist.
+    final dao = _db.catalogueDao;
+    final links = ExerciseLinks(_db, _newId);
+    // Seed key → id of the rows that still exist.
     final muscleIds = {
-      for (final m in await _db.catalogueDao.seededMuscles())
+      for (final m in await dao.seededMuscles())
         if (m.deletedAt == null) m.seedKey!: m.id,
     };
+    final equipmentIds = {
+      for (final q in await dao.seededEquipment())
+        if (q.deletedAt == null) q.seedKey!: q.id,
+    };
+    final movementIds = {
+      for (final v in await dao.seededMovements())
+        if (v.deletedAt == null) v.seedKey!: v.id,
+    };
+
+    Future<void> writeLinks(String id, SeedExercise exercise) async {
+      await links.setMuscles(
+        id,
+        [for (final k in exercise.primaryMuscles) ?muscleIds[k]],
+        [for (final k in exercise.secondaryMuscles) ?muscleIds[k]],
+        now,
+      );
+      await links.setEquipment(id, [
+        for (final k in exercise.equipment) ?equipmentIds[k],
+      ], now);
+    }
 
     for (final exercise in plan.exercisesToInsert) {
       final id = _newId();
-      await _db.catalogueDao.insertSynced(
+      await dao.insertSynced(
         _db.exercises,
         ExercisesCompanion(
           id: Value(id),
           name: Value(exercise.name),
           description: Value(exercise.description),
-          image: Value(_image(exercise)),
+          image: Value(_image(exercise.images?.start)),
+          imageEnd: Value(_image(exercise.images?.end)),
           measure: Value(exercise.measure),
+          movementId: Value(movementIds[exercise.movement]),
+          aliases: Value(jsonEncode(exercise.aliases)),
           seedKey: Value(exercise.key),
         ),
         now,
       );
-      await _writeLinks(id, exercise, muscleIds, const [], now);
+      await writeLinks(id, exercise);
     }
 
     final rows = {for (final e in existing) e.seedKey!: e};
     for (final exercise in plan.exercisesToUpdate) {
       final row = rows[exercise.key]!;
-      final image = _image(exercise);
+      final image = _image(exercise.images?.start);
+      final imageEnd = _image(exercise.images?.end);
+      final movementId = movementIds[exercise.movement];
+      final aliases = jsonEncode(exercise.aliases);
       final changed =
           row.name != exercise.name ||
           row.description != exercise.description ||
           row.measure != exercise.measure ||
-          row.image != image;
+          row.image != image ||
+          row.imageEnd != imageEnd ||
+          row.movementId != movementId ||
+          row.aliases != aliases;
       if (changed) {
-        await _db.catalogueDao.patch(
+        await dao.patch(
           _db.exercises,
           row.id,
           ExercisesCompanion(
             name: Value(exercise.name),
             description: Value(exercise.description),
             image: Value(image),
+            imageEnd: Value(imageEnd),
             measure: Value(exercise.measure),
+            movementId: Value(movementId),
+            aliases: Value(aliases),
           ),
           now,
         );
       }
-      await _writeLinks(
-        row.id,
-        exercise,
-        muscleIds,
-        await _db.catalogueDao.muscleLinkSlots(row.id),
-        now,
-      );
+      await writeLinks(row.id, exercise);
     }
   }
 
-  /// Writes the muscle links of a seeded exercise, reusing [slots].
-  Future<void> _writeLinks(
-    String exerciseId,
-    SeedExercise exercise,
-    Map<String, String> muscleIds,
-    List<ExerciseMuscleRow> slots,
-    DateTime now,
-  ) async {
-    final wanted = <(String, MuscleRole, int)>[
-      for (final (i, key) in exercise.primaryMuscles.indexed)
-        if (muscleIds[key] case final id?) (id, MuscleRole.primary, i),
-      for (final (i, key) in exercise.secondaryMuscles.indexed)
-        if (muscleIds[key] case final id?) (id, MuscleRole.secondary, i),
-    ];
-    for (final (i, (muscleId, role, position)) in wanted.indexed) {
-      if (i < slots.length) {
-        final slot = slots[i];
-        final same =
-            slot.deletedAt == null &&
-            slot.muscleId == muscleId &&
-            slot.role == role &&
-            slot.position == position;
-        if (same) continue;
-        await _db.catalogueDao.patch(
-          _db.exerciseMuscles,
-          slot.id,
-          ExerciseMusclesCompanion(
-            muscleId: Value(muscleId),
-            role: Value(role),
-            position: Value(position),
-            deletedAt: const Value(null),
-          ),
-          now,
-        );
-      } else {
-        await _db.catalogueDao.insertSynced(
-          _db.exerciseMuscles,
-          ExerciseMusclesCompanion(
-            id: Value(_newId()),
-            exerciseId: Value(exerciseId),
-            muscleId: Value(muscleId),
-            role: Value(role),
-            position: Value(position),
-          ),
-          now,
-        );
-      }
-    }
-    for (final slot in slots.skip(wanted.length)) {
-      if (slot.deletedAt == null) {
-        await _db.catalogueDao.softDelete(_db.exerciseMuscles, slot.id, now);
-      }
-    }
-  }
-
-  String? _image(SeedExercise exercise) {
-    final file = exercise.image;
-    return file == null ? null : SeedImage(file).raw;
-  }
+  String? _image(String? file) => file == null ? null : SeedImage(file).raw;
 
   Set<String> _decodeKeys(String? json) {
     if (json == null || json.isEmpty) return {};

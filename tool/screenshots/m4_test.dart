@@ -62,13 +62,17 @@ void main() {
 
     testWidgets('exercise progress ($theme)', (tester) async {
       final (app, demo) = await start(tester);
-      await go(tester, app, Routes.exerciseProgress(demo.ex('leg_curl')));
+      await go(
+        tester,
+        app,
+        Routes.exerciseProgress(demo.ex('leg_curl_machine_lying')),
+      );
       await capture(tester, 'exercise-progress_default_$theme');
       app.container.read(routerProvider).pop();
       await go(
         tester,
         app,
-        Routes.exerciseProgress(demo.ex('barbell_bench_press')),
+        Routes.exerciseProgress(demo.ex('bench_press_barbell')),
       );
       await capture(tester, 'exercise-progress_bench_$theme');
     });
@@ -85,7 +89,7 @@ void main() {
 
     testWidgets('exercise detail with progress ($theme)', (tester) async {
       final (app, demo) = await start(tester);
-      await go(tester, app, Routes.exercise(demo.ex('barbell_bench_press')));
+      await go(tester, app, Routes.exercise(demo.ex('bench_press_barbell')));
       await tester.drag(find.byType(ListView).last, const Offset(0, -600));
       await app.settle(tester);
       await capture(tester, 'exercise-detail_progress_$theme');

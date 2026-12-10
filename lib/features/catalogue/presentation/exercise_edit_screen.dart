@@ -33,6 +33,9 @@ class _ExerciseEditScreenState extends ConsumerState<ExerciseEditScreen> {
   final _description = TextEditingController();
   Measure _measure = Measure.reps;
   ExerciseImage? _image;
+  ExerciseImage? _endImage;
+  String? _movementId;
+  List<String> _equipment = [];
   List<String> _primary = [];
   List<String> _secondary = [];
 
@@ -68,6 +71,9 @@ class _ExerciseEditScreenState extends ConsumerState<ExerciseEditScreen> {
         _description.text = exercise.description;
         _measure = exercise.measure;
         _image = exercise.image;
+        _endImage = exercise.endImage;
+        _movementId = exercise.movementId;
+        _equipment = [...exercise.equipmentIds];
         _primary = [...exercise.primaryMuscleIds];
         _secondary = [...exercise.secondaryMuscleIds];
       }
@@ -100,19 +106,131 @@ class _ExerciseEditScreenState extends ConsumerState<ExerciseEditScreen> {
     }
   });
 
-  Future<void> _pick({required bool fromCamera}) async {
+  void _toggleEquipment(String id) => _changed(() {
+    if (!_equipment.remove(id)) _equipment.add(id);
+  });
+
+  /// Camera, gallery or remove, for the start ([end] false) or end photo.
+  Future<void> _photoActions({required bool end}) async {
+    final current = end ? _endImage : _image;
+    final action = await showModalBottomSheet<_PhotoAction>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Symbols.photo_camera_rounded),
+              title: const Text(Strings.camera),
+              onTap: () => Navigator.of(context).pop(_PhotoAction.camera),
+            ),
+            ListTile(
+              leading: const Icon(Symbols.image_rounded),
+              title: const Text(Strings.gallery),
+              onTap: () => Navigator.of(context).pop(_PhotoAction.gallery),
+            ),
+            if (current != null)
+              ListTile(
+                leading: const Icon(Symbols.delete_rounded),
+                title: const Text(Strings.removePhoto),
+                onTap: () => Navigator.of(context).pop(_PhotoAction.remove),
+              ),
+          ],
+        ),
+      ),
+    );
+    switch (action) {
+      case _PhotoAction.camera || _PhotoAction.gallery:
+        await _pick(end: end, fromCamera: action == _PhotoAction.camera);
+      case _PhotoAction.remove:
+        // Removing the start photo moves the end photo to the start.
+        _changed(() {
+          if (end) {
+            _endImage = null;
+          } else {
+            _image = _endImage;
+            _endImage = null;
+          }
+        });
+      case null:
+        break;
+    }
+  }
+
+  Future<void> _pick({required bool end, required bool fromCamera}) async {
     try {
       final image = await ref
           .read(catalogueControllerProvider)
           .pickPhoto(fromCamera: fromCamera);
       if (image == null || !mounted) return;
       _pickedPhotos.add(image);
-      _changed(() => _image = image);
+      // An end photo needs a start photo: without one it becomes the start.
+      _changed(() {
+        if (end && _image != null) {
+          _endImage = image;
+        } else {
+          _image = image;
+        }
+      });
     } on Exception catch (error, stack) {
       AppLogger.error('Photo pick failed', error: error, stackTrace: stack);
       if (mounted) showAppSnackBar(context, Strings.photoFailed);
     }
   }
+
+  Future<void> _chooseMovement() async {
+    final movements = ref.read(movementsProvider).value ?? const <Movement>[];
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.6,
+        maxChildSize: 0.9,
+        builder: (context, scroll) => ListView(
+          controller: scroll,
+          children: [
+            ListTile(
+              title: const Text(Strings.noMovement),
+              selected: _movementId == null,
+              onTap: () => Navigator.of(context).pop(''),
+            ),
+            ListTile(
+              leading: const Icon(Symbols.add_rounded),
+              title: const Text(Strings.newMovementEllipsis),
+              onTap: () => Navigator.of(context).pop(_newMovementChoice),
+            ),
+            const Divider(),
+            for (final movement in movements)
+              if (!movement.hidden || movement.id == _movementId)
+                ListTile(
+                  title: Text(movement.name),
+                  selected: movement.id == _movementId,
+                  onTap: () => Navigator.of(context).pop(movement.id),
+                ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == _newMovementChoice) {
+      final name = await showTextPrompt(
+        context,
+        title: Strings.newMovement,
+        label: Strings.muscleName,
+        confirmLabel: Strings.add,
+      );
+      if (name == null) return;
+      final id = await ref.read(catalogueControllerProvider).addMovement(name);
+      _changed(() => _movementId = id);
+      return;
+    }
+    _changed(() => _movementId = choice.isEmpty ? null : choice);
+  }
+
+  static const String _newMovementChoice = '+new';
 
   Future<void> _save() async {
     if (_name.text.trim().isEmpty) {
@@ -128,12 +246,17 @@ class _ExerciseEditScreenState extends ConsumerState<ExerciseEditScreen> {
         description: _description.text,
         measure: _measure,
         image: _image,
+        endImage: _endImage,
+        movementId: _movementId,
+        equipmentIds: _equipment,
         primaryMuscleIds: _primary,
         secondaryMuscleIds: _secondary,
       ),
     );
     // Photos picked and then replaced during this edit are not needed.
-    await controller.discardPhotos(_pickedPhotos.where((p) => p != _image));
+    await controller.discardPhotos(
+      _pickedPhotos.where((p) => p != _image && p != _endImage),
+    );
     _dirty = false;
     if (mounted) context.pop();
   }
@@ -198,6 +321,9 @@ class _ExerciseEditScreenState extends ConsumerState<ExerciseEditScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final muscles = ref.watch(visibleMusclesProvider);
+    final equipment = ref.watch(visibleEquipmentProvider);
+    final equipmentById = ref.watch(equipmentByIdProvider);
+    final movement = ref.watch(movementsByIdProvider)[_movementId];
     final measureLocked = _usage.hasHistory || _usage.isPlanned;
 
     return PopScope(
@@ -227,13 +353,17 @@ class _ExerciseEditScreenState extends ConsumerState<ExerciseEditScreen> {
             : ListView(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
                 children: [
-                  _PhotoArea(
-                    image: _image,
-                    measure: _measure,
-                    primaryMuscleIds: _primary,
-                    onCamera: () => _pick(fromCamera: true),
-                    onGallery: () => _pick(fromCamera: false),
-                    onRemove: () => _changed(() => _image = null),
+                  _Photos(
+                    preview: Exercise(
+                      id: '',
+                      name: '',
+                      measure: _measure,
+                      image: _image,
+                      endImage: _endImage,
+                      primaryMuscleIds: _primary,
+                    ),
+                    onStart: () => _photoActions(end: false),
+                    onEnd: () => _photoActions(end: true),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
@@ -293,6 +423,59 @@ class _ExerciseEditScreenState extends ConsumerState<ExerciseEditScreen> {
                               style: context.text.bodySmall,
                             ),
                           ),
+                        const SizedBox(height: AppSpacing.xl),
+                        const _FieldLabel(Strings.movement),
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                            alignment: Alignment.centerLeft,
+                            foregroundColor: colors.onSurface,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.xs),
+                            ),
+                          ),
+                          onPressed: _chooseMovement,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  movement?.name ?? Strings.noMovement,
+                                  style: context.text.bodyLarge,
+                                ),
+                              ),
+                              Icon(
+                                Symbols.arrow_drop_down_rounded,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+                        const _FieldLabel(Strings.equipmentPickLabel),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: [
+                            // Picked first, in pick order (the first is the
+                            // main one), then the others.
+                            for (final id in _equipment)
+                              if (equipmentById[id] case final item?)
+                                _EquipmentChoice(
+                                  name: item.name,
+                                  selected: true,
+                                  main: id == _equipment.first,
+                                  onTap: () => _toggleEquipment(id),
+                                ),
+                            for (final item in equipment)
+                              if (!_equipment.contains(item.id))
+                                _EquipmentChoice(
+                                  name: item.name,
+                                  selected: false,
+                                  main: false,
+                                  onTap: () => _toggleEquipment(item.id),
+                                ),
+                          ],
+                        ),
                         const SizedBox(height: AppSpacing.xl),
                         const _FieldLabel(Strings.musclesPickLabel),
                         Wrap(
@@ -357,113 +540,183 @@ class _FieldLabel extends StatelessWidget {
   }
 }
 
-/// The 200-high photo area with the Camera and Gallery buttons.
-class _PhotoArea extends StatelessWidget {
+enum _PhotoAction { camera, gallery, remove }
+
+/// The start and end photo tiles; a tap opens Camera / Gallery / Remove.
+class _Photos extends StatelessWidget {
   const new({
-    required this.image,
-    required this.measure,
-    required this.primaryMuscleIds,
-    required this.onCamera,
-    required this.onGallery,
-    required this.onRemove,
+    required this.preview,
+    required this.onStart,
+    required this.onEnd,
   });
 
+  /// The exercise as edited, for its images and placeholder.
+  final Exercise preview;
+  final VoidCallback onStart;
+  final VoidCallback onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _FieldLabel(Strings.photos),
+          Row(
+            children: [
+              Expanded(
+                child: _PhotoTile(
+                  label: Strings.startPhoto,
+                  preview: preview,
+                  image: preview.image,
+                  onTap: onStart,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _PhotoTile(
+                  label: Strings.endPhoto,
+                  preview: preview,
+                  image: preview.endImage,
+                  onTap: onEnd,
+                ),
+              ),
+            ],
+          ),
+          if (preview.image == null)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Text(
+                Strings.noPhoto,
+                style: context.text.bodySmall!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhotoTile extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.preview,
+    required this.image,
+    required this.onTap,
+  });
+
+  final String label;
+  final Exercise preview;
   final ExerciseImage? image;
-  final Measure measure;
-  final List<String> primaryMuscleIds;
-  final VoidCallback onCamera;
-  final VoidCallback onGallery;
-  final VoidCallback onRemove;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final current = image;
-    final pill = FilledButton.styleFrom(
-      minimumSize: const Size(0, 40),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      backgroundColor: colors.inverseSurface,
-      foregroundColor: colors.onInverseSurface,
-      iconSize: 18,
-    );
-    return SizedBox(
-      height: 200,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (current == null)
-            ColoredBox(
-              color: colors.surfaceContainer,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 40),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Symbols.add_a_photo_rounded,
-                      size: 40,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      Strings.noPhoto,
-                      style: context.text.bodyMedium!.copyWith(
-                        fontSize: 13,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          button: true,
+          label: current == null ? '$label, ${Strings.addPhoto}' : label,
+          excludeSemantics: true,
+          child: Material(
+            color: current == null
+                ? colors.surfaceContainer
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: SizedBox(
+                width: double.infinity,
+                height: 160,
+                child: current == null
+                    ? Icon(
+                        Symbols.add_a_photo_rounded,
+                        size: 32,
                         color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          else
-            ImageWell(
-              radius: 0,
-              child: ExerciseImageView(
-                exercise: Exercise(
-                  id: '',
-                  name: '',
-                  measure: measure,
-                  image: current,
-                  primaryMuscleIds: primaryMuscleIds,
-                ),
+                      )
+                    : ExerciseImageView(exercise: preview, image: current),
               ),
             ),
-          Positioned(
-            right: AppSpacing.lg,
-            bottom: AppSpacing.md,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          label,
+          style: context.text.labelMedium!.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// An equipment chip: selected (filled; the main one starred) or off.
+class _EquipmentChoice extends StatelessWidget {
+  const new({
+    required this.name,
+    required this.selected,
+    required this.main,
+    required this.onTap,
+  });
+
+  final String name;
+  final bool selected;
+  final bool main;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final foreground = selected ? colors.onPrimary : colors.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: main ? '$name, main' : name,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? colors.primary : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          side: selected ? BorderSide.none : BorderSide(color: colors.outline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            height: 32,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                if (current != null) ...[
-                  IconButton.filled(
-                    tooltip: Strings.removePhoto,
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size.square(40),
-                      backgroundColor: colors.inverseSurface,
-                      foregroundColor: colors.onInverseSurface,
-                    ),
-                    onPressed: onRemove,
-                    icon: const Icon(Symbols.delete_rounded, size: 18),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
+                if (main) ...[
+                  Icon(Symbols.star_rounded, size: 16, color: foreground),
+                  const SizedBox(width: AppSpacing.xs),
                 ],
-                FilledButton.icon(
-                  style: pill,
-                  onPressed: onCamera,
-                  icon: const Icon(Symbols.photo_camera_rounded),
-                  label: const Text(Strings.camera),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                FilledButton.icon(
-                  style: pill,
-                  onPressed: onGallery,
-                  icon: const Icon(Symbols.image_rounded),
-                  label: const Text(Strings.gallery),
+                Flexible(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.labelLarge!.copyWith(color: foreground),
+                  ),
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

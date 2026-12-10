@@ -54,7 +54,7 @@ void main() {
       await go(
         tester,
         app,
-        Routes.exerciseRecords(demo.ex('barbell_bench_press')),
+        Routes.exerciseRecords(demo.ex('bench_press_barbell')),
       );
       await capture(tester, 'personal-records_default_$theme');
       await tester.tap(find.text(Strings.addPr));
@@ -64,7 +64,11 @@ void main() {
 
     testWidgets('personal records empty ($theme)', (tester) async {
       final (app, demo) = await start(tester);
-      await go(tester, app, Routes.exerciseRecords(demo.ex('lat_pulldown')));
+      await go(
+        tester,
+        app,
+        Routes.exerciseRecords(demo.ex('lat_pulldown_cable')),
+      );
       await capture(tester, 'personal-records_empty_$theme');
     });
 
@@ -73,14 +77,14 @@ void main() {
       await go(
         tester,
         app,
-        Routes.exerciseProgress(demo.ex('barbell_bench_press')),
+        Routes.exerciseProgress(demo.ex('bench_press_barbell')),
       );
       await capture(tester, 'exercise-progress_default_$theme');
     });
 
     testWidgets('exercise detail with PR card ($theme)', (tester) async {
       final (app, demo) = await start(tester);
-      await go(tester, app, Routes.exercise(demo.ex('barbell_bench_press')));
+      await go(tester, app, Routes.exercise(demo.ex('bench_press_barbell')));
       await tester.drag(find.byType(Scrollable).last, const Offset(0, -600));
       await app.settle(tester);
       await capture(tester, 'exercise-detail_bottom_$theme');

@@ -10,7 +10,6 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.trophy,
     required this.trophyText,
     required this.success,
-    required this.imageWell,
     required this.chart,
   });
 
@@ -20,7 +19,6 @@ class AppColors extends ThemeExtension<AppColors> {
     trophy: t['trophy']!,
     trophyText: t['trophyText']!,
     success: t['success']!,
-    imageWell: t['imageWell']!,
     chart: [t['chart1']!, t['chart2']!, t['chart3']!, t['chart4']!],
   );
 
@@ -38,9 +36,6 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color trophyText;
   final Color success;
 
-  /// White tile behind exercise illustrations, in both themes.
-  final Color imageWell;
-
   /// One colour per load unit on charts, in order of first use.
   final List<Color> chart;
 
@@ -54,7 +49,6 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? trophy,
     Color? trophyText,
     Color? success,
-    Color? imageWell,
     List<Color>? chart,
   }) => AppColors(
     brand: brand ?? this.brand,
@@ -62,7 +56,6 @@ class AppColors extends ThemeExtension<AppColors> {
     trophy: trophy ?? this.trophy,
     trophyText: trophyText ?? this.trophyText,
     success: success ?? this.success,
-    imageWell: imageWell ?? this.imageWell,
     chart: chart ?? this.chart,
   );
 
@@ -75,7 +68,6 @@ class AppColors extends ThemeExtension<AppColors> {
       trophy: Color.lerp(trophy, other.trophy, t)!,
       trophyText: Color.lerp(trophyText, other.trophyText, t)!,
       success: Color.lerp(success, other.success, t)!,
-      imageWell: Color.lerp(imageWell, other.imageWell, t)!,
       chart: [
         for (var i = 0; i < chart.length; i++)
           Color.lerp(chart[i], other.chart[i], t)!,

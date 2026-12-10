@@ -11,7 +11,7 @@ An Android app (Flutter) to plan my training, guide me through each workout, and
 1. **Specifications**: done.
 2. **Design**: done (see "Design session outcome" below).
 3. **Catalogue seed** (data task, separate): done (`assets/seed/`, `tools/seed/`).
-4. **App**: milestones M0–M6 (v1.0) done, then the 1.0.x line (v1.0.1 fixes, v1.0.2 icon, v1.0.4 reminders); the later items next, one branch + PR each, following `CLAUDE.md`, Notion and `design/` (never Figma). See "App session: current state / next step" at the end.
+4. **App**: milestones M0–M6 (v1.0) done, then the 1.0.x line (v1.0.1 fixes, v1.0.2 icon, v1.0.4 reminders, v1.0.5 catalogue review); the later items next, one branch + PR each, following `CLAUDE.md`, Notion and `design/` (never Figma). See "App session: current state / next step" at the end.
 
 A "master" session coordinates the work and the move from one session to the next.
 
@@ -30,7 +30,7 @@ A "master" session coordinates the work and the move from one session to the nex
 ## Key decisions (details in Notion)
 
 - **Basics:** English only, single user, Android/Flutter, offline-first. No account in v1. v1.x is a personal app (my usage first); cloud backup, languages and anything about deployment are v2, later or never (data stays sync-ready).
-- **Catalogue:** a flat exercise catalogue (name, description, image, reps-or-time measure, muscles) with **no variants, no equipment, no movement patterns**. I can add exercises in the app, with a photo. Exercises are editable; an exercise with history can only be archived. The muscle list ships pre-filled and is editable.
+- **Catalogue:** a flat exercise catalogue (name, aliases, description, start + end images, reps-or-time measure, muscles, **equipment** and a **movement** used to group the list; since v1.0.5) with **no variants**. Equipment and movements are user-managed lists like muscles (Settings › Library). Seed keys are permanent (rule in Notion > Technical > Seed keys). I can add exercises in the app, with a photo. Exercises are editable; an exercise with history can only be archived. The muscle list ships pre-filled and is editable.
 - **Personal exercise notes** (setup, e.g. "seat 4, pin 7") are kept separate from the catalogue.
 - **Load units** are a user-managed list (kg built in, plus custom units such as "level" with a step and decimals). The unit is chosen per planned set and logged per set, never converted.
 - **Program:** one program = an ordered loop of sessions with a "next session" pointer that follows what I actually did. Skip is possible, there are no rest days in the loop, and the program starts empty.
@@ -49,8 +49,8 @@ A "master" session coordinates the work and the move from one session to the nex
   - Calendar, plus a weekly streak (≥ N workouts per week, default 3).
 - **Navigation:** 4 tabs, Today · Program · Progress · Profile. Settings opens from Profile. The exercise catalogue lives inside Program.
 - **Profile:** bodyweight log + chart, stats (totals, streaks, this month vs last) and the latest 5 PRs.
-- **Later:** reminders (v1.0.4, done), catalogue review (1.0.x, next), progress photos (1.1: pose tags, private, local), then supersets, media controls and export. **v2 = deployment** (cloud sync 2.1, languages 2.2, compliance, store): later or never. The 1.0.x line stays open for fixes and small changes.
-- **Dropped:** music, random session, ~~manual max load~~ (back in v1.0.1 as personal records), fixed weekly split, progression suggestions, variants, equipment, movement patterns, favourites/hidden, warm-up and failure flags, blocks, phases, several programs.
+- **Later:** reminders (v1.0.4, done), catalogue review (v1.0.5, done), progress photos (1.1: pose tags, private, local), then supersets, media controls and export. **v2 = deployment** (cloud sync 2.1, languages 2.2, compliance, store): later or never. The 1.0.x line stays open for fixes and small changes.
+- **Dropped:** music, random session, ~~manual max load~~ (back in v1.0.1 as personal records), fixed weekly split, progression suggestions, variants, ~~equipment, movement patterns~~ (back in v1.0.5 as tags and catalogue groups), favourites/hidden, warm-up and failure flags, blocks, phases, several programs.
 
 ## Brief for the DESIGN session
 
@@ -150,15 +150,15 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
 - [x] v1.0.1 fixes (launcher label, icon, empty states, personal records, Bests)
 - [x] v1.0.2 icon (the first icon's hand, chosen from proposals)
 - [x] v1.0.4 Reminders (training + weigh-in) and the Program empty-state icon (`repeat`)
-- [ ] Catalogue review (1.0.x) ← *next*
-- [ ] Later items (1.1 Progress photos, then supersets, media controls, export/import)
+- [x] Catalogue review (v1.0.5): seed v2, equipment + movements, two images per exercise
+- [ ] Later items (1.1 Progress photos, then supersets, media controls, export/import) ← *next*
 - [ ] v2 Deployment (later or never: cloud sync, languages, compliance, store)
 
 ## App session: current state / next step
 
 *Updated at the end of every milestone. A fresh session resumes from `main` plus this section.*
 
-**Done so far:** M0–M6 (v1.0.0), the v1.0.1 fixes, the v1.0.2 icon and the v1.0.4 reminders are released.
+**Done so far:** M0–M6 (v1.0.0), the v1.0.1 fixes, the v1.0.2 icon, the v1.0.4 reminders and the v1.0.5 catalogue import are released.
 - M0: 4-tab shell, theme from `design/tokens.json`, CI.
 - M1: Drift database, repositories, seed import, all domain rules with unit tests.
 - M2: catalogue (search, muscle filter, archived), exercise detail (my notes edited in place) and create/edit (photo from camera or gallery, muscles primary/secondary, Delete / Archive / Restore), exercise picker sheet (`showExercisePicker(replacing: …, initialMuscleIds: …)`), Program tab (loop, next session, drag to reorder, add session, play → preview), session editor, Settings (Appearance + Library), Load units, Muscles.
@@ -188,9 +188,16 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
   - Program empty state icon `replay` → `repeat` (the loop note under the session list still uses `replay`; only the empty state was in scope).
   - Tests: `test/domain/reminders_test.dart` (24), `test/widgets/v104_reminders_test.dart` (9); renders `tool/screenshots/v104_test.dart` → `design/screens/v104_*`. Version `1.0.4+10`.
 
-**Next step:** **Catalogue review** (1.0.x), an interactive session with the owner: review every pre-filled exercise, then ship seed version 2 through the existing seed import (new keys added, unedited seeded rows updated, the owner's edits and deletions never overwritten). Cloud sync moved to v2 (later or never); the data layer stays sync-ready (`SyncedTable` columns, `dirty` flag, `SyncMerge`) and `design/screens/settings_cloud-*` keeps its design.
+- v1.0.5 catalogue import (from the reviewed `catalogue-source/`):
+  - **Seed v2** (`assets/seed/catalogue.json`): 14 muscles, 37 equipment, 54 movements, 427 exercises; 414 have a start image and 402 an end image (816 `.webp` files, transparent backgrounds, `assets/seed/images/<key>_start.webp` / `_end.webp`). Built by `python3 -I tools/seed/build_seed.py --version 2`, checked by `python3 -I tools/seed/validate.py` (see `tools/seed/README.md`). Every key was reassigned from scratch (no compatibility with v1 keys; the owner reinstalls).
+  - **Key rule** (Notion > Technical > Seed keys): muscles, equipment and movements = their name in snake_case; exercise = `movement_mainEquipment_variation` (variation = the name's other words, snake_case, dropping words already said by the movement or equipment). Keys are frozen in `tools/seed/key_map.json` (source id → key) and registered in `tools/seed/shipped_keys.json`; `test/core/db/seed_keys_test.dart` fails if a shipped key ever disappears. **Never rename or remove a shipped key**: retire an exercise by leaving it in the seed.
+  - **Schema v3** (`from2To3`): tables `equipment` (like muscles: name, hidden, seed_key, user_modified, position), `movements` (name, hidden, seed_key, user_modified), `exercise_equipment` (link, position = pick order, first = main); `exercises` gains `image_end`, `movement_id`, `aliases` (JSON list). Known-keys prefixes `m:` muscles, `q:` equipment, `v:` movements, `e:` exercises. `ExerciseLinks` (`core/db/daos/exercise_links.dart`) writes muscle and equipment links for the repository and the importer.
+  - **UI**: catalogue and picker grouped by movement (`groupByMovement`: A–Z, "Other" last), equipment chip row (any-of within a row, AND between rows), search on names, aliases and movement names (`filterExercises`). `AlternatingExerciseImages` (`app/widgets/`): 1 s per image, 300 ms crossfade, tap pauses (pause glyph), swipe switches + pauses, reduce motion → side by side, one image → still; used in Exercise detail (240) and the player (full-width 200 block, collapsible to a 96 thumbnail via `playerImagesExpandedProvider`; timed view 72). `ImageWell` and the `imageWell` token are gone: seed images sit on the surface; photos/placeholders are clipped tiles. Exercise detail shows "movement · equipment" and "Also called". Exercise edit: Start / End photo tiles (sheet Camera / Gallery / Remove; removing Start moves End up), Movement field (sheet with None / New movement… / list), Equipment chips in pick order (star = main). Settings › Library: Muscles, Equipment, Movements share `TagListScreen(kind:)` (`/settings/muscles`, `/settings/equipment`, `/settings/movements`).
+  - Tests: `test/widgets/v105_catalogue_test.dart`, `test/domain/catalogue_browse_test.dart`, `test/core/db/seed_keys_test.dart`, migration v2 → v3, seed import of the shipped seed. Widget tests use the v2 keys (`DemoData`), and `test/helpers/reveal.dart` scrolls lazily built rows into view (the longer Settings and edit screens). Version `1.0.5+11`.
 
-**UI building blocks (M2):** `lib/app/widgets/`: `ImageWell`, `ExerciseImageView` / `ExerciseThumb` (seed image, user photo or muscle placeholder), `Overline`, `InfoLine`, `PillBadge`, `TabTitle`, `SearchField`, `AppFilterChip`, `BigButton`, `EmptyState`, dialogs (`showConfirmDialog`, `showTextPrompt`, `showAppSnackBar`), value dialogs (`showGoalDialog` for reps/seconds/rest with optional "max", `showLoadDialog`). Tonal buttons use `AppTheme.tonal(colors)` (the M3 `FilledButton.tonal` would be yellow here). App bars: back-arrow screens use the theme's title spacing (title at 56 dp); tab screens set `titleSpacing: AppSpacing.lg`. Strings are all in `lib/app/strings.dart`.
+**Next step:** **1.1 Progress photos** (Notion > Development), then supersets, media controls, export/import. The 1.0.x line stays open for fixes. Catalogue content changes go through `tools/seed/` with a new seed version (keys stay; new keys get appended to the registry). Cloud sync moved to v2 (later or never); the data layer stays sync-ready (`SyncedTable` columns, `dirty` flag, `SyncMerge`) and `design/screens/settings_cloud-*` keeps its design.
+
+**UI building blocks (M2):** `lib/app/widgets/`: `ExerciseImageView` / `ExerciseThumb` (seed image, user photo or muscle placeholder; `ImageWell` removed in v1.0.5), `AlternatingExerciseImages` (v1.0.5), `Overline`, `InfoLine`, `PillBadge`, `TabTitle`, `SearchField`, `AppFilterChip`, `BigButton`, `EmptyState`, dialogs (`showConfirmDialog`, `showTextPrompt`, `showAppSnackBar`), value dialogs (`showGoalDialog` for reps/seconds/rest with optional "max", `showLoadDialog`). Tonal buttons use `AppTheme.tonal(colors)` (the M3 `FilledButton.tonal` would be yellow here). App bars: back-arrow screens use the theme's title spacing (title at 56 dp); tab screens set `titleSpacing: AppSpacing.lg`. Strings are all in `lib/app/strings.dart`.
 
 **Gotchas met in M2:**
 - Database watchers (`SyncedWrites.watching`) listen to drift's table-update notifications. Don't go back to a shared `customSelect(...).watch()`: drift caches watched queries by SQL, so watchers shared one stream (fixed in M2; regression test in `test/data/program_repository_test.dart`).

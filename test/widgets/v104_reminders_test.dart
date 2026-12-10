@@ -11,6 +11,7 @@ import 'package:my_bodybuilding_program/features/today/presentation/today_screen
 import 'package:my_bodybuilding_program/features/workout/data/workout_repository.dart';
 
 import '../helpers/demo_data.dart';
+import '../helpers/reveal.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_env.dart';
 import '../helpers/workout_data.dart';
@@ -48,7 +49,7 @@ void main() {
   }
 
   Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
+    await reveal(tester, finder);
     await tester.tap(finder);
     await app.settle(tester);
   }
@@ -56,7 +57,7 @@ void main() {
   Future<void> openSettings(WidgetTester tester) async {
     app.container.read(routerProvider).push(Routes.settings).ignore();
     await app.settle(tester);
-    await tester.ensureVisible(find.text(Strings.weighInReminder));
+    await reveal(tester, find.text(Strings.weighInReminder));
     await app.settle(tester);
   }
 

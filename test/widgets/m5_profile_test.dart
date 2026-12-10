@@ -12,6 +12,7 @@ import 'package:my_bodybuilding_program/features/settings/data/settings_reposito
 import 'package:my_bodybuilding_program/features/settings/domain/app_settings.dart';
 
 import '../helpers/demo_data.dart';
+import '../helpers/reveal.dart';
 import '../helpers/test_app.dart';
 import '../helpers/workout_data.dart';
 
@@ -55,7 +56,7 @@ void main() {
   }
 
   Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
+    await reveal(tester, finder);
     await tester.tap(finder);
     await app.settle(tester);
   }

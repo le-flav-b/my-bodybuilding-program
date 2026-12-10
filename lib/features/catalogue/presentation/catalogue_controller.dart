@@ -17,6 +17,8 @@ class CatalogueController {
 
   CatalogueRepository get _catalogue => _ref.read(catalogueRepositoryProvider);
 
+  CatalogueRepository get catalogue => _catalogue;
+
   Future<ExerciseUsage> usageOf(String exerciseId) async {
     final overview = await _ref.read(programRepositoryProvider).getOverview();
     return (
@@ -32,7 +34,11 @@ class CatalogueController {
     if (exerciseId == null) return await _catalogue.createExercise(draft);
     final before = await _catalogue.getExercise(exerciseId);
     await _catalogue.updateExercise(exerciseId, draft);
-    await _deleteIfReplaced(before?.image, draft.image);
+    final after = draft.normalized;
+    await _deleteUnused(before?.images ?? const [], [
+      ?after.image,
+      ?after.endImage,
+    ]);
     return exerciseId;
   }
 
@@ -45,7 +51,7 @@ class CatalogueController {
   Future<void> delete(String exerciseId) async {
     final before = await _catalogue.getExercise(exerciseId);
     await _catalogue.deleteExercise(exerciseId);
-    await _deleteIfReplaced(before?.image, null);
+    await _deleteUnused(before?.images ?? const [], const []);
   }
 
   Future<void> saveNote(String exerciseId, String notes) =>
@@ -63,6 +69,28 @@ class CatalogueController {
 
   /// Only for a muscle no exercise uses.
   Future<void> deleteMuscle(String id) => _catalogue.deleteMuscle(id);
+
+  // Equipment and movements (v1.0.5)
+
+  Future<String> addEquipment(String name) => _catalogue.addEquipment(name);
+
+  Future<void> renameEquipment(String id, String name) =>
+      _catalogue.renameEquipment(id, name);
+
+  Future<void> setEquipmentHidden(String id, {required bool hidden}) =>
+      _catalogue.setEquipmentHidden(id, hidden: hidden);
+
+  Future<void> deleteEquipment(String id) => _catalogue.deleteEquipment(id);
+
+  Future<String> addMovement(String name) => _catalogue.addMovement(name);
+
+  Future<void> renameMovement(String id, String name) =>
+      _catalogue.renameMovement(id, name);
+
+  Future<void> setMovementHidden(String id, {required bool hidden}) =>
+      _catalogue.setMovementHidden(id, hidden: hidden);
+
+  Future<void> deleteMovement(String id) => _catalogue.deleteMovement(id);
 
   /// Takes or picks a photo and stores it privately. Null when cancelled.
   Future<UserImage?> pickPhoto({required bool fromCamera}) async {
@@ -82,13 +110,16 @@ class CatalogueController {
     }
   }
 
-  Future<void> _deleteIfReplaced(
-    ExerciseImage? before,
-    ExerciseImage? after,
+  /// Deletes the user's photos of [before] that [after] no longer uses.
+  Future<void> _deleteUnused(
+    List<ExerciseImage> before,
+    List<ExerciseImage> after,
   ) async {
-    if (before is UserImage && before != after) {
-      final storage = await _ref.read(imageStorageProvider.future);
-      await storage.delete(before);
+    for (final image in before) {
+      if (image is UserImage && !after.contains(image)) {
+        final storage = await _ref.read(imageStorageProvider.future);
+        await storage.delete(image);
+      }
     }
   }
 }

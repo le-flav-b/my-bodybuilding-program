@@ -18,7 +18,7 @@ The spec describes the *system*. Catalogue content (exercises, muscles, images) 
 - Android only, single user. **English** for code, comments, commits and asset names. The UI is English; other languages are v2 (Notion > Features > Languages), but keep every UI string in the central strings file anyway.
 - **Offline-first**: every feature works with no network and no account. The UI reads and writes only the local database.
 - **Personal app**: v1.x is for the owner only and their usage has priority. Everything about deployment (cloud backup and accounts, languages, compliance, store) is **v2**: later or never. No account in v1, but all synced-table conventions apply from day one so sync needs no migration.
-- **Nothing hard-coded that the user manages**: exercises, muscles and load units are database rows. Only `kg` is a built-in unit.
+- **Nothing hard-coded that the user manages**: exercises, muscles, equipment, movements and load units are database rows. Only `kg` is a built-in unit.
 - Load units are never converted.
 
 ## Stack
@@ -101,8 +101,8 @@ Details and status are in the Notion **Development** database.
 | 0.6 | M5 Profile | Bodyweight, stats summary, complete Settings |
 | 1.0 | M6 Release | Icon, splash, polish, signed APK in a GitHub release, README build section |
 | 1.0.x | Fixes and small changes | 1.0.1 fixes, 1.0.2 icon, 1.0.4 Reminders (training + weigh-in, Settings › Reminders); the line stays open |
-| 1.0.x | Catalogue review (next) | Every pre-filled exercise reviewed with the owner; seed version 2 imported without overwriting their edits |
-| 1.1+ | Later | Progress photos (local) → supersets, media controls, export/import |
+| 1.0.5 | Catalogue review | Every pre-filled exercise reviewed with the owner; seed version 2 (permanent keys, equipment, movements, start/end images) imported |
+| 1.1+ | Later (next) | Progress photos (local) → supersets, media controls, export/import |
 | 2.x | Deployment (later or never) | Cloud sync (2.1), languages (2.2), compliance, store |
 
 ## Session workflow

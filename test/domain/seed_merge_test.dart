@@ -9,15 +9,22 @@ void main() {
         name: 'Name of $key',
         description: 'How to do $key',
         measure: Measure.reps,
+        movement: 'press',
+        equipment: const ['barbell'],
         primaryMuscles: primary,
       );
 
   SeedFile seed({int version = 1, List<SeedExercise>? exercises}) => SeedFile(
     version: version,
     muscles: const [
-      SeedMuscle(key: 'chest', name: 'Chest'),
-      SeedMuscle(key: 'back', name: 'Back'),
+      SeedEntry(key: 'chest', name: 'Chest'),
+      SeedEntry(key: 'back', name: 'Back'),
     ],
+    equipment: const [
+      SeedEntry(key: 'barbell', name: 'Barbell'),
+      SeedEntry(key: 'bench', name: 'Bench'),
+    ],
+    movements: const [SeedEntry(key: 'press', name: 'Press')],
     exercises: exercises ?? [exercise('bench'), exercise('row')],
   );
 
@@ -111,6 +118,33 @@ void main() {
       expect(plan.exercisesToInsert, isEmpty);
     });
 
+    test('equipment and movements follow the same rules', () {
+      final plan = planSeedMerge(
+        seed: seed(version: 2),
+        muscles: const {},
+        exercises: const {},
+        equipment: {
+          'barbell': row('barbell', userModified: true),
+          // "bench" was deleted and purged: only the known key remembers it.
+        },
+        movements: {'press': row('press')},
+        knownKeys: const {'q:barbell', 'q:bench', 'v:press'},
+      );
+      expect(plan.equipmentToInsert, isEmpty);
+      expect(plan.equipmentToUpdate, isEmpty);
+      expect(plan.movementsToInsert, isEmpty);
+      expect(plan.movementsToUpdate.map((v) => v.key), ['press']);
+
+      final fresh = planSeedMerge(
+        seed: seed(),
+        muscles: const {},
+        exercises: const {},
+        knownKeys: const {},
+      );
+      expect(fresh.equipmentToInsert.map((q) => q.key), ['barbell', 'bench']);
+      expect(fresh.movementsToInsert.map((v) => v.key), ['press']);
+    });
+
     test('muscle and exercise keys do not collide in the known keys', () {
       final plan = planSeedMerge(
         seed: seed(exercises: [exercise('chest')]),
@@ -122,7 +156,15 @@ void main() {
     });
 
     test('seedKeysOf lists every key with its prefix', () {
-      expect(seedKeysOf(seed()), {'m:chest', 'm:back', 'e:bench', 'e:row'});
+      expect(seedKeysOf(seed()), {
+        'm:chest',
+        'm:back',
+        'q:barbell',
+        'q:bench',
+        'v:press',
+        'e:bench',
+        'e:row',
+      });
     });
   });
 
@@ -173,9 +215,48 @@ void main() {
       );
     });
 
+    test('rejects an unknown movement or equipment', () {
+      expect(
+        () => validateSeed(
+          seed(exercises: [exercise('bench').copyWith(movement: 'fly')]),
+        ),
+        throwsA(isA<SeedFormatException>()),
+      );
+      expect(
+        () => validateSeed(
+          seed(
+            exercises: [
+              exercise('bench').copyWith(equipment: ['barbell', 'cable']),
+            ],
+          ),
+        ),
+        throwsA(isA<SeedFormatException>()),
+      );
+      expect(
+        () => validateSeed(
+          seed(exercises: [exercise('bench').copyWith(equipment: [])]),
+        ),
+        throwsA(isA<SeedFormatException>()),
+      );
+    });
+
     test('rejects a missing image file', () {
       final withImage = seed(
-        exercises: [exercise('bench').copyWith(image: 'bench.webp')],
+        exercises: [
+          exercise('bench').copyWith(
+            images: const SeedImages(
+              start: 'bench_start.webp',
+              end: 'bench_end.webp',
+            ),
+          ),
+        ],
+      );
+      expect(
+        () => validateSeed(
+          withImage,
+          imageExists: (file) => file == 'bench_start.webp',
+        ),
+        throwsA(isA<SeedFormatException>()),
       );
       expect(
         () => validateSeed(withImage, imageExists: (_) => false),
@@ -192,22 +273,53 @@ void main() {
     final file = SeedFile.fromJson({
       'version': 3,
       'muscles': [
-        {'key': 'chest', 'name': 'Chest'},
+        {'key': 'abs', 'name': 'Abs'},
+      ],
+      'equipment': [
+        {'key': 'bodyweight', 'name': 'Bodyweight'},
+      ],
+      'movements': [
+        {'key': 'core_hold', 'name': 'Core hold'},
       ],
       'exercises': [
         {
-          'key': 'plank',
+          'key': 'core_hold_bodyweight_plank',
           'name': 'Plank',
+          'movement': 'core_hold',
+          'equipment': ['bodyweight'],
+          'aliases': ['Front plank'],
           'description': 'Hold.',
           'measure': 'time',
-          'primary_muscles': ['chest'],
+          'primary_muscles': ['abs'],
           'secondary_muscles': <String>[],
-          'image': null,
+          'images': {
+            'start': 'core_hold_bodyweight_plank_start.webp',
+            'end': null,
+          },
+        },
+        {
+          'key': 'core_hold_bodyweight_hollow',
+          'name': 'Hollow hold',
+          'movement': 'core_hold',
+          'equipment': ['bodyweight'],
+          'aliases': <String>[],
+          'description': 'Hold.',
+          'measure': 'time',
+          'primary_muscles': ['abs'],
+          'secondary_muscles': <String>[],
+          'images': null,
         },
       ],
     });
     expect(file.version, 3);
-    expect(file.exercises.single.measure, Measure.time);
-    expect(file.exercises.single.image, isNull);
+    final plank = file.exercises.first;
+    expect(plank.measure, Measure.time);
+    expect(plank.movement, 'core_hold');
+    expect(plank.equipment, ['bodyweight']);
+    expect(plank.aliases, ['Front plank']);
+    expect(plank.images!.start, 'core_hold_bodyweight_plank_start.webp');
+    expect(plank.images!.end, isNull);
+    expect(file.exercises.last.images, isNull);
+    expect(() => validateSeed(file), returnsNormally);
   });
 }

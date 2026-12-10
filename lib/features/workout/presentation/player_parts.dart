@@ -9,6 +9,7 @@ import 'package:my_bodybuilding_program/app/strings.dart';
 import 'package:my_bodybuilding_program/app/theme/app_colors.dart';
 import 'package:my_bodybuilding_program/app/theme/app_theme.dart';
 import 'package:my_bodybuilding_program/app/theme/app_tokens.dart';
+import 'package:my_bodybuilding_program/app/widgets/alternating_exercise_images.dart';
 import 'package:my_bodybuilding_program/app/widgets/common.dart';
 import 'package:my_bodybuilding_program/app/widgets/dialogs.dart';
 import 'package:my_bodybuilding_program/app/widgets/exercise_image.dart';
@@ -196,6 +197,14 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     final index = widget.detail.exercises.indexOf(exercise) + 1;
     final hasCues = (info?.description ?? '').trim().isNotEmpty;
     final menu = _ExerciseMenu(detail: widget.detail, exercise: exercise);
+    final expanded = !widget.compact && ref.watch(playerImagesExpandedProvider);
+    final imagesToggle = IconButton(
+      tooltip: expanded ? Strings.hideImages : Strings.showImages,
+      onPressed: () => ref.read(playerImagesExpandedProvider.notifier).toggle(),
+      icon: Icon(
+        expanded ? Symbols.unfold_less_rounded : Symbols.unfold_more_rounded,
+      ),
+    );
     final noteButton = TextButton.icon(
       onPressed: _editNote,
       style: TextButton.styleFrom(
@@ -207,14 +216,30 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (expanded)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: SizedBox(
+              height: 200,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  AlternatingExerciseImages(exercise: info, labelSize: 12),
+                  Positioned(top: 0, right: 0, child: imagesToggle),
+                ],
+              ),
+            ),
+          ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ExerciseThumb(
-              exerciseId: exercise.exerciseId,
-              size: widget.compact ? 72 : 96,
-            ),
-            const SizedBox(width: AppSpacing.md),
+            if (!expanded) ...[
+              SizedBox.square(
+                dimension: widget.compact ? 72 : 96,
+                child: AlternatingExerciseImages(exercise: info),
+              ),
+              const SizedBox(width: AppSpacing.md),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,6 +282,7 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
                             ],
                           ),
                         ),
+                        if (!expanded) imagesToggle,
                         menu,
                       ],
                     ),

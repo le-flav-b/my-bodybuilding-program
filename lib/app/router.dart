@@ -12,8 +12,8 @@ import 'package:my_bodybuilding_program/features/progress/presentation/personal_
 import 'package:my_bodybuilding_program/features/progress/presentation/progress_screen.dart';
 import 'package:my_bodybuilding_program/features/progress/presentation/workout_detail_screen.dart';
 import 'package:my_bodybuilding_program/features/settings/presentation/load_units_screen.dart';
-import 'package:my_bodybuilding_program/features/settings/presentation/muscles_screen.dart';
 import 'package:my_bodybuilding_program/features/settings/presentation/settings_screen.dart';
+import 'package:my_bodybuilding_program/features/settings/presentation/tag_list_screen.dart';
 import 'package:my_bodybuilding_program/features/today/presentation/today_screen.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/session_preview_screen.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/workout_list_screen.dart';
@@ -52,6 +52,8 @@ abstract final class Routes {
   static const String settings = '/settings';
   static const String loadUnits = '/settings/units';
   static const String muscles = '/settings/muscles';
+  static const String equipment = '/settings/equipment';
+  static const String movements = '/settings/movements';
 }
 
 @Riverpod(keepAlive: true)
@@ -168,7 +170,17 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(
         path: Routes.muscles,
-        builder: (context, state) => const MusclesScreen(),
+        builder: (context, state) => const TagListScreen(kind: TagKind.muscle),
+      ),
+      GoRoute(
+        path: Routes.equipment,
+        builder: (context, state) =>
+            const TagListScreen(kind: TagKind.equipment),
+      ),
+      GoRoute(
+        path: Routes.movements,
+        builder: (context, state) =>
+            const TagListScreen(kind: TagKind.movement),
       ),
     ],
   );
