@@ -10,8 +10,9 @@ import 'package:my_bodybuilding_program/app/widgets/exercise_image.dart';
 import 'package:my_bodybuilding_program/features/catalogue/domain/catalogue.dart';
 import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogue_providers.dart';
 
-/// Search field, muscle filter chips and the matching exercises: the body
-/// shared by the catalogue screen and the exercise picker.
+/// Search field, muscle and equipment filter chips and the matching
+/// exercises grouped by movement: the body shared by the catalogue screen
+/// and the exercise picker.
 class CatalogueList extends ConsumerStatefulWidget {
   const new({
     required this.onExerciseTap,
@@ -47,6 +48,7 @@ class CatalogueList extends ConsumerStatefulWidget {
 class _CatalogueListState extends ConsumerState<CatalogueList> {
   final _search = TextEditingController();
   late Set<String> _muscleIds = {...widget.initialMuscleIds};
+  Set<String> _equipmentIds = const {};
   bool _archived = false;
 
   @override
@@ -59,6 +61,8 @@ class _CatalogueListState extends ConsumerState<CatalogueList> {
   Widget build(BuildContext context) {
     final all = ref.watch(exercisesProvider).value ?? const <Exercise>[];
     final muscles = ref.watch(visibleMusclesProvider);
+    final equipment = ref.watch(visibleEquipmentProvider);
+    final movements = ref.watch(movementsByIdProvider);
     final activeCount = all.where((e) => !e.isArchived).length;
     final query = _search.text.trim();
     final results = [
@@ -66,9 +70,17 @@ class _CatalogueListState extends ConsumerState<CatalogueList> {
         all,
         query: query,
         muscleIds: _muscleIds,
+        equipmentIds: _equipmentIds,
         archived: _archived,
+        movementNames: {for (final m in movements.values) m.id: m.name},
       ))
         if (!widget.excludeExerciseIds.contains(e.id)) e,
+    ];
+    final items = <Object>[
+      for (final group in groupByMovement(results, movements)) ...[
+        group.movement?.name ?? Strings.otherMovement,
+        ...group.exercises,
+      ],
     ];
 
     return Column(
@@ -84,40 +96,46 @@ class _CatalogueListState extends ConsumerState<CatalogueList> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        SizedBox(
-          height: 32,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
+        _ChipRow(
+          padding: widget.padding,
+          children: [
+            if (widget.showArchivedToggle)
+              AppFilterChip(
+                label: Strings.archived,
+                icon: Symbols.inventory_2_rounded,
+                selected: _archived,
+                onSelected: (v) => setState(() => _archived = v),
+              ),
+            for (final muscle in muscles)
+              AppFilterChip(
+                label: muscle.name,
+                selected: _muscleIds.contains(muscle.id),
+                onSelected: (selected) => setState(
+                  () => _muscleIds = _toggle(_muscleIds, muscle.id, selected),
+                ),
+              ),
+          ],
+        ),
+        if (equipment.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          _ChipRow(
             padding: widget.padding,
             children: [
-              if (widget.showArchivedToggle) ...[
+              for (final item in equipment)
                 AppFilterChip(
-                  label: Strings.archived,
-                  icon: Symbols.inventory_2_rounded,
-                  selected: _archived,
-                  onSelected: (v) => setState(() => _archived = v),
+                  label: item.name,
+                  selected: _equipmentIds.contains(item.id),
+                  onSelected: (selected) => setState(
+                    () => _equipmentIds = _toggle(
+                      _equipmentIds,
+                      item.id,
+                      selected,
+                    ),
+                  ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              for (final muscle in muscles) ...[
-                AppFilterChip(
-                  label: muscle.name,
-                  selected: _muscleIds.contains(muscle.id),
-                  onSelected: (selected) => setState(() {
-                    final next = {..._muscleIds};
-                    if (selected) {
-                      next.add(muscle.id);
-                    } else {
-                      next.remove(muscle.id);
-                    }
-                    _muscleIds = next;
-                  }),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-              ],
             ],
           ),
-        ),
+        ],
         const SizedBox(height: AppSpacing.xs),
         Expanded(
           child: results.isEmpty
@@ -127,21 +145,36 @@ class _CatalogueListState extends ConsumerState<CatalogueList> {
                     top: AppSpacing.xs,
                     bottom: widget.bottomSpace,
                   ),
-                  itemCount: results.length,
-                  itemBuilder: (context, index) => CatalogueRow(
-                    exercise: results[index],
-                    thumbSize: widget.thumbSize,
-                    trailingChevron: widget.trailingChevron,
-                    onTap: () => widget.onExerciseTap(results[index]),
-                  ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) => switch (items[index]) {
+                    final Exercise exercise => CatalogueRow(
+                      exercise: exercise,
+                      thumbSize: widget.thumbSize,
+                      trailingChevron: widget.trailingChevron,
+                      onTap: () => widget.onExerciseTap(exercise),
+                    ),
+                    final Object title => _GroupHeader(
+                      '$title',
+                      first: index == 0,
+                    ),
+                  },
                 ),
         ),
       ],
     );
   }
 
+  static Set<String> _toggle(Set<String> ids, String id, bool selected) => {
+    for (final other in ids)
+      if (other != id) other,
+    if (selected) id,
+  };
+
   Widget _empty(String query) {
-    if (_archived && query.isEmpty && _muscleIds.isEmpty) {
+    if (_archived &&
+        query.isEmpty &&
+        _muscleIds.isEmpty &&
+        _equipmentIds.isEmpty) {
       return const EmptyState(
         icon: Symbols.inventory_2_rounded,
         title: Strings.noArchivedExercises,
@@ -165,7 +198,52 @@ class _CatalogueListState extends ConsumerState<CatalogueList> {
   }
 }
 
-/// A catalogue row: image well, name and muscles.
+/// A horizontally scrolling row of filter chips.
+class _ChipRow extends StatelessWidget {
+  const new({required this.padding, required this.children});
+
+  final EdgeInsets padding;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 32,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: padding,
+      itemCount: children.length,
+      separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+      itemBuilder: (_, index) => children[index],
+    ),
+  );
+}
+
+/// The name of a movement above its exercises.
+class _GroupHeader extends StatelessWidget {
+  const new(this.title, {required this.first});
+
+  final String title;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(
+      top: first ? AppSpacing.xs : AppSpacing.lg,
+      bottom: AppSpacing.xxs,
+    ),
+    child: Semantics(
+      header: true,
+      child: Text(
+        title,
+        style: context.text.titleSmall!.copyWith(
+          color: context.colors.onSurfaceVariant,
+        ),
+      ),
+    ),
+  );
+}
+
+/// A catalogue row: start image, name and muscles.
 class CatalogueRow extends ConsumerWidget {
   const new({
     required this.exercise,

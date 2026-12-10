@@ -44,8 +44,12 @@ void main() {
     final repository = app.container.read(catalogueRepositoryProvider);
     final exercises = await tester.runAsync(repository.getExercises);
     final muscles = await tester.runAsync(repository.getMuscles);
-    expect(exercises, hasLength(82));
-    expect(muscles, hasLength(13));
+    final equipment = await tester.runAsync(repository.getEquipment);
+    final movements = await tester.runAsync(repository.getMovements);
+    expect(exercises, hasLength(427));
+    expect(muscles, hasLength(14));
+    expect(equipment, hasLength(37));
+    expect(movements, hasLength(54));
   });
 
   testWidgets('each tab opens its screen', (tester) async {

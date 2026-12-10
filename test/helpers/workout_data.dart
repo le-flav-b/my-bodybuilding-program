@@ -37,7 +37,7 @@ class WorkoutData {
       for (final (i, s) in e.sets.indexed) {
         clock.advance(const Duration(minutes: 1));
         final t = s.target;
-        final isBench = e.exerciseId == demo.ex('barbell_bench_press');
+        final isBench = e.exerciseId == demo.ex('bench_press_barbell');
         await _workouts.logSet(
           s.id,
           reps: t.seconds != null
@@ -107,9 +107,9 @@ class WorkoutData {
             final t = s.target;
             var load = t.load;
             var unitId = t.unitId;
-            if (key == 'barbell_bench_press') {
+            if (key == 'bench_press_barbell') {
               load = 32.5 + ((p * 10) / 2.5).round() * 2.5;
-            } else if (key == 'leg_curl') {
+            } else if (key == 'leg_curl_machine_lying') {
               if (w < weeks ~/ 2) {
                 load = 30 + w * 2.5;
                 unitId = FixedIds.kgUnit;
@@ -165,11 +165,11 @@ class WorkoutData {
     final now = app.clock.now;
     DateTime ago(int days) => now.subtract(Duration(days: days));
     await repo.addRecord(
-      demo.ex('barbell_bench_press'),
+      demo.ex('bench_press_barbell'),
       PersonalRecordDraft(achievedAt: ago(10), load: 100, unitId: kgUnit),
     );
     await repo.addRecord(
-      demo.ex('barbell_bench_press'),
+      demo.ex('bench_press_barbell'),
       PersonalRecordDraft(
         achievedAt: ago(5),
         load: 90,
@@ -178,11 +178,11 @@ class WorkoutData {
       ),
     );
     await repo.addRecord(
-      demo.ex('pull_up'),
+      demo.ex('pull_up_pull_up_bar'),
       PersonalRecordDraft(achievedAt: ago(3), reps: 15),
     );
     await repo.addRecord(
-      demo.ex('plank'),
+      demo.ex('core_hold_bodyweight_plank'),
       PersonalRecordDraft(achievedAt: ago(1), seconds: 90, note: 'new mat'),
     );
   }
@@ -231,7 +231,7 @@ class WorkoutData {
   }
 
   Future<void> goToPlank(String id) async {
-    final plank = await _id(id, 'plank');
+    final plank = await _id(id, 'core_hold_bodyweight_plank');
     final d = await detail(id);
     await _logAsPlanned(d.exercise(plank)!.sets.first);
     await _workouts.endRest(id);
@@ -248,8 +248,13 @@ class WorkoutData {
       }
     }
     await goToPlank(id);
-    await _workouts.skipExercise(await _id(id, 'overhead_triceps_extension'));
-    await _workouts.setCurrentExercise(id, await _id(id, 'plank'));
+    await _workouts.skipExercise(
+      await _id(id, 'triceps_extension_dumbbell_overhead'),
+    );
+    await _workouts.setCurrentExercise(
+      id,
+      await _id(id, 'core_hold_bodyweight_plank'),
+    );
   }
 
   /// [listState] plus a swap (leg curl → leg extension) and a few more
@@ -257,8 +262,11 @@ class WorkoutData {
   Future<void> finishState(String id) async {
     await listState(id);
     final catalogue = app.container.read(catalogueRepositoryProvider);
-    final extension = (await catalogue.getExercise(demo.ex('leg_extension')))!;
-    final legCurl = (await detail(id)).exercise(await _id(id, 'leg_curl'))!;
+    final extension = (await catalogue.getExercise(
+      demo.ex('leg_extension_machine'),
+    ))!;
+    final legCurl = (await detail(id))
+        .exercise(await _id(id, 'leg_curl_machine_lying'))!;
     await _workouts.swapExercise(legCurl.id, extension.id, [
       for (final s in legCurl.sets) s.target,
     ]);

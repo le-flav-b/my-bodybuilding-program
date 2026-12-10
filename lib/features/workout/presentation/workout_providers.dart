@@ -127,3 +127,13 @@ class ResumePrompt {
 
 @Riverpod(keepAlive: true)
 ResumePrompt resumePrompt(Ref ref) => ResumePrompt();
+
+/// Whether the player shows the exercise images in a full-width block (true)
+/// or as a thumbnail. The choice holds while the app runs.
+@Riverpod(keepAlive: true)
+class PlayerImagesExpanded extends _$PlayerImagesExpanded {
+  @override
+  bool build() => true;
+
+  void toggle() => state = !state;
+}

@@ -205,6 +205,8 @@ abstract final class Strings {
   static const String noExercisesBody =
       'Try another search or filter, or create your own exercise.';
   static String createNamed(String name) => 'Create "$name"';
+  static const String otherMovement = 'Other';
+  static const String filterEquipment = 'Equipment';
   static const String swapExercise = 'Swap exercise';
   static String swapReplacing(String name) =>
       'Replacing $name. Sets already logged stay on it.';
@@ -227,6 +229,20 @@ abstract final class Strings {
       "Used in a session or in your history, so the measure can't change.";
   static const String musclesPickLabel =
       'Muscles · tap once = primary, twice = secondary';
+  static const String movement = 'Movement';
+  static const String noMovement = 'None';
+  static const String newMovementEllipsis = 'New movement…';
+  static const String equipmentPickLabel =
+      'Equipment · the first one picked is the main one';
+  static String alsoCalled(String names) => 'Also called: $names';
+  static const String photos = 'Photos';
+  static const String startPhoto = 'Start';
+  static const String endPhoto = 'End (optional)';
+  static const String addPhoto = 'Add photo';
+  static const String exerciseImages = 'Exercise images';
+  static const String imagesPaused = 'Paused. Tap to play.';
+  static const String showImages = 'Show images';
+  static const String hideImages = 'Hide images';
   static const String camera = 'Camera';
   static const String gallery = 'Gallery';
   static const String removePhoto = 'Remove photo';
@@ -263,6 +279,10 @@ abstract final class Strings {
   static const String muscles = 'Muscles';
   static const String musclesSubtitle = 'Used to tag and filter exercises';
   static String muscleCount(int n) => n == 1 ? '1 muscle' : '$n muscles';
+  static const String equipment = 'Equipment';
+  static const String equipmentSubtitle = 'Used to tag and filter exercises';
+  static const String movements = 'Movements';
+  static const String movementsSubtitle = 'Group exercises in the catalogue';
   static const String workoutSection = 'Workout';
   static const String defaultRest = 'Default rest';
   static const String timerSound = 'Timer sound';
@@ -335,6 +355,12 @@ abstract final class Strings {
   static const String newMuscle = 'New muscle';
   static const String renameMuscle = 'Rename muscle';
   static const String muscleName = 'Name';
+  static const String addEquipment = 'Add equipment';
+  static const String newEquipment = 'New equipment';
+  static const String renameEquipment = 'Rename equipment';
+  static const String addMovement = 'Add movement';
+  static const String newMovement = 'New movement';
+  static const String renameMovement = 'Rename movement';
   static const String hidden = 'Hidden';
   static const String hide = 'Hide';
   static const String show = 'Show';

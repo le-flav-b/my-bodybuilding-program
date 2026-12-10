@@ -12,6 +12,7 @@ import 'package:my_bodybuilding_program/features/program/domain/set_target.dart'
 import 'package:my_bodybuilding_program/features/settings/data/units_repository.dart';
 
 import '../helpers/demo_data.dart';
+import '../helpers/reveal.dart';
 import '../helpers/test_app.dart';
 
 void main() {
@@ -40,6 +41,7 @@ void main() {
       (await tester.runAsync(f)) as T;
 
   Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+    if (finder.evaluate().length <= 1) await reveal(tester, finder);
     await tester.tap(finder);
     await app.settle(tester);
   }
@@ -63,7 +65,7 @@ void main() {
         find.text(Strings.programLoopNote('Legs', 'Pull A')),
         findsOneWidget,
       );
-      expect(find.text(Strings.programCatalogueCount(82)), findsOneWidget);
+      expect(find.text(Strings.programCatalogueCount(427)), findsOneWidget);
     });
 
     testWidgets('Create your first session opens its editor', (tester) async {
@@ -203,10 +205,10 @@ void main() {
       );
       await tester.pump();
       await app.settle(tester);
-      await tapAndSettle(tester, find.text('Hip thrust'));
+      await tapAndSettle(tester, find.text('Hip thrust').last);
       final plan = await planOf(tester, demo.legsId);
       expect(plan, hasLength(6));
-      expect(plan.last.exerciseId, demo.ex('hip_thrust'));
+      expect(plan.last.exerciseId, demo.ex('hip_thrust_barbell'));
       expect(plan.last.sets, List.filled(3, SetTarget.defaultReps));
       expect(plan.last.restSeconds, 90);
     });
@@ -237,7 +239,7 @@ void main() {
     testWidgets('searches and filters by muscle', (tester) async {
       await start(tester, demo: false);
       await go(tester, Routes.exercises);
-      expect(find.text(Strings.searchExercises(82)), findsOneWidget);
+      expect(find.text(Strings.searchExercises(427)), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'curl');
       await tester.pump();
@@ -261,13 +263,13 @@ void main() {
     testWidgets('no match offers to create the exercise', (tester) async {
       await start(tester, demo: false);
       await go(tester, Routes.exercises);
-      await tester.enterText(find.byType(TextField), 'Sled push');
+      await tester.enterText(find.byType(TextField), 'Tire flip');
       await tester.pump();
       await app.settle(tester);
-      expect(find.text(Strings.noExerciseMatches('Sled push')), findsOneWidget);
-      await tapAndSettle(tester, find.text(Strings.createNamed('Sled push')));
+      expect(find.text(Strings.noExerciseMatches('Tire flip')), findsOneWidget);
+      await tapAndSettle(tester, find.text(Strings.createNamed('Tire flip')));
       expect(find.text(Strings.newExercise), findsOneWidget);
-      expect(find.widgetWithText(TextField, 'Sled push'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Tire flip'), findsOneWidget);
     });
 
     testWidgets('creates an exercise with primary and secondary muscles', (
@@ -277,7 +279,7 @@ void main() {
       await go(tester, Routes.newExercise());
       await tester.enterText(
         find.widgetWithText(TextField, Strings.exerciseName),
-        'Sled push',
+        'Tire flip',
       );
       await tester.pump();
       await tapAndSettle(tester, find.text('Time'));
@@ -290,7 +292,7 @@ void main() {
         tester,
         app.container.read(catalogueRepositoryProvider).getExercises,
       );
-      final created = exercises.firstWhere((e) => e.name == 'Sled push');
+      final created = exercises.firstWhere((e) => e.name == 'Tire flip');
       final muscles = {
         for (final m in await db(
           tester,
@@ -306,7 +308,7 @@ void main() {
 
     testWidgets('detail edits my notes in place', (tester) async {
       final demo = await start(tester);
-      final id = demo.ex('leg_extension');
+      final id = demo.ex('leg_extension_machine');
       await go(tester, Routes.exercise(id));
       expect(find.text('Leg extension'), findsOneWidget);
       await tapAndSettle(tester, find.byTooltip(Strings.editNotes));
@@ -323,11 +325,11 @@ void main() {
 
     testWidgets('a never-used exercise can be deleted', (tester) async {
       final demo = await start(tester);
-      final id = demo.ex('wrist_curl');
+      final id = demo.ex('wrist_curl_dumbbell');
       await go(tester, Routes.exercise(id));
       await tapAndSettle(tester, find.byTooltip(Strings.editExercise));
       expect(find.text(Strings.neverUsedCanDelete), findsOneWidget);
-      await tester.ensureVisible(find.text(Strings.delete));
+      await reveal(tester, find.text(Strings.delete));
       await app.settle(tester);
       await tapAndSettle(tester, find.text(Strings.delete));
       await tapAndSettle(
@@ -343,7 +345,10 @@ void main() {
 
     testWidgets('a planned exercise keeps its measure', (tester) async {
       final demo = await start(tester);
-      await go(tester, Routes.editExercise(demo.ex('plank')));
+      await go(
+        tester,
+        Routes.editExercise(demo.ex('core_hold_bodyweight_plank')),
+      );
       expect(find.text(Strings.measureLocked), findsOneWidget);
     });
   });
@@ -425,6 +430,7 @@ void main() {
         -200,
         scrollable: find.byType(Scrollable).first,
       );
+      await reveal(tester, find.text('Calves'));
       final calvesTile = find.ancestor(
         of: find.text('Calves'),
         matching: find.byType(ListTile),

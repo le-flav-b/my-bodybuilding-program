@@ -8,6 +8,7 @@ import 'package:my_bodybuilding_program/features/progress/domain/personal_record
 import 'package:my_bodybuilding_program/features/progress/presentation/pr_dialog.dart';
 
 import '../helpers/demo_data.dart';
+import '../helpers/reveal.dart';
 import '../helpers/test_app.dart';
 import '../helpers/workout_data.dart';
 
@@ -39,7 +40,7 @@ void main() {
   }
 
   Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
+    await reveal(tester, finder);
     await tester.tap(finder);
     await app.settle(tester);
   }
@@ -75,9 +76,9 @@ void main() {
 
   testWidgets('add a PR from the exercise detail', (tester) async {
     await start(tester);
-    final bench = demo.ex('barbell_bench_press');
+    final bench = demo.ex('bench_press_barbell');
     await go(tester, Routes.exercise(bench));
-    await tester.ensureVisible(find.text(Strings.noPrYet));
+    await reveal(tester, find.text(Strings.noPrYet));
     expect(find.text(Strings.personalRecord.toUpperCase()), findsOneWidget);
 
     await tapAndSettle(tester, find.byTooltip(Strings.addPr));
@@ -101,7 +102,7 @@ void main() {
 
   testWidgets('a time PR on a time exercise', (tester) async {
     await start(tester);
-    final plank = demo.ex('plank');
+    final plank = demo.ex('core_hold_bodyweight_plank');
     await go(tester, Routes.exerciseRecords(plank));
     expect(find.text(Strings.noPrYet), findsOneWidget);
     await tapAndSettle(
@@ -124,7 +125,7 @@ void main() {
     await start(tester);
     await tester.runAsync(data.personalRecords);
     await app.settle(tester);
-    final bench = demo.ex('barbell_bench_press');
+    final bench = demo.ex('bench_press_barbell');
     await go(tester, Routes.exerciseRecords(bench));
 
     expect(find.text(Strings.personalRecords), findsOneWidget);
@@ -183,7 +184,7 @@ void main() {
     await start(tester, history: true);
     await tester.runAsync(data.personalRecords);
     await app.settle(tester);
-    await go(tester, Routes.exerciseProgress(demo.ex('barbell_bench_press')));
+    await go(tester, Routes.exerciseProgress(demo.ex('bench_press_barbell')));
     expect(find.text(Strings.personalRecord.toUpperCase()), findsOneWidget);
     expect(find.text(Strings.bests.toUpperCase()), findsOneWidget);
     final prY = tester.getTopLeft(find.text('100 kg')).dy;
@@ -198,7 +199,7 @@ void main() {
     tester,
   ) async {
     await start(tester);
-    await go(tester, Routes.exerciseProgress(demo.ex('pull_up')));
+    await go(tester, Routes.exerciseProgress(demo.ex('pull_up_pull_up_bar')));
     expect(find.text(Strings.noPrYet), findsOneWidget);
     expect(find.text(Strings.notDoneYet), findsOneWidget);
     expect(find.text(Strings.bests.toUpperCase()), findsNothing);

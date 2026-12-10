@@ -6,9 +6,9 @@ import 'package:my_bodybuilding_program/app/router.dart';
 import 'package:my_bodybuilding_program/app/strings.dart';
 import 'package:my_bodybuilding_program/app/theme/app_colors.dart';
 import 'package:my_bodybuilding_program/app/theme/app_tokens.dart';
+import 'package:my_bodybuilding_program/app/widgets/alternating_exercise_images.dart';
 import 'package:my_bodybuilding_program/app/widgets/common.dart';
 import 'package:my_bodybuilding_program/app/widgets/empty_state.dart';
-import 'package:my_bodybuilding_program/app/widgets/exercise_image.dart';
 import 'package:my_bodybuilding_program/features/catalogue/domain/catalogue.dart';
 import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogue_controller.dart';
 import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogue_providers.dart';
@@ -37,6 +37,12 @@ class ExerciseDetailScreen extends ConsumerWidget {
       );
     }
     final muscles = ref.watch(musclesByIdProvider);
+    final movement = ref.watch(movementsByIdProvider)[exercise.movementId];
+    final equipmentById = ref.watch(equipmentByIdProvider);
+    final equipment = [
+      for (final id in exercise.equipmentIds) ?equipmentById[id]?.name,
+    ];
+    final kind = [?movement?.name, ...equipment].join(' · ');
     final colors = context.colors;
     final isReps = exercise.measure == Measure.reps;
 
@@ -53,10 +59,15 @@ class ExerciseDetailScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.xl),
         children: [
-          ImageWell(
-            height: 240,
-            radius: 0,
-            child: ExerciseImageView(exercise: exercise, labelSize: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: SizedBox(
+              height: 240,
+              child: AlternatingExerciseImages(
+                exercise: exercise,
+                labelSize: 14,
+              ),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -87,6 +98,24 @@ class ExerciseDetailScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+                if (kind.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    kind,
+                    style: context.text.bodyMedium!.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+                if (exercise.aliases.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    Strings.alsoCalled(exercise.aliases.join(', ')),
+                    style: context.text.bodySmall!.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 Wrap(
                   spacing: 6,

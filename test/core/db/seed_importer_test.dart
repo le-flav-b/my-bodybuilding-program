@@ -337,49 +337,46 @@ void main() {
     });
   });
 
-  test(
-    'equipment and movements keep the user\'s edits and deletions',
-    () async {
-      await env.seed.importJson(_seed(1, [_exercise('bench')]));
-      final barbell = (await env.catalogue.getEquipment()).firstWhere(
-        (q) => q.seedKey == 'barbell',
-      );
-      final dumbbell = (await env.catalogue.getEquipment()).firstWhere(
-        (q) => q.seedKey == 'dumbbell',
-      );
-      final fly = (await env.catalogue.getMovements()).firstWhere(
-        (v) => v.seedKey == 'fly',
-      );
-      await env.catalogue.renameEquipment(barbell.id, 'Olympic bar');
-      await env.catalogue.deleteEquipment(dumbbell.id);
-      await env.catalogue.deleteMovement(fly.id);
-      await env.seed.importJson(
-        jsonEncode({
-          'version': 2,
-          'muscles': [
-            {'key': 'chest', 'name': 'Chest'},
-          ],
-          'equipment': [
-            {'key': 'barbell', 'name': 'Barbell (seed rename)'},
-            {'key': 'dumbbell', 'name': 'Dumbbell'},
-            {'key': 'bench', 'name': 'Flat bench'},
-          ],
-          'movements': [
-            {'key': 'press', 'name': 'Pressing'},
-            {'key': 'fly', 'name': 'Fly'},
-          ],
-          'exercises': [_exercise('bench')],
-        }),
-      );
-      expect((await env.catalogue.getEquipment()).map((q) => q.name), [
-        'Olympic bar',
-        'Flat bench',
-      ]);
-      expect((await env.catalogue.getMovements()).map((v) => v.name), [
-        'Pressing',
-      ]);
-    },
-  );
+  test("equipment and movements keep the user's edits and deletions", () async {
+    await env.seed.importJson(_seed(1, [_exercise('bench')]));
+    final barbell = (await env.catalogue.getEquipment()).firstWhere(
+      (q) => q.seedKey == 'barbell',
+    );
+    final dumbbell = (await env.catalogue.getEquipment()).firstWhere(
+      (q) => q.seedKey == 'dumbbell',
+    );
+    final fly = (await env.catalogue.getMovements()).firstWhere(
+      (v) => v.seedKey == 'fly',
+    );
+    await env.catalogue.renameEquipment(barbell.id, 'Olympic bar');
+    await env.catalogue.deleteEquipment(dumbbell.id);
+    await env.catalogue.deleteMovement(fly.id);
+    await env.seed.importJson(
+      jsonEncode({
+        'version': 2,
+        'muscles': [
+          {'key': 'chest', 'name': 'Chest'},
+        ],
+        'equipment': [
+          {'key': 'barbell', 'name': 'Barbell (seed rename)'},
+          {'key': 'dumbbell', 'name': 'Dumbbell'},
+          {'key': 'bench', 'name': 'Flat bench'},
+        ],
+        'movements': [
+          {'key': 'press', 'name': 'Pressing'},
+          {'key': 'fly', 'name': 'Fly'},
+        ],
+        'exercises': [_exercise('bench')],
+      }),
+    );
+    expect((await env.catalogue.getEquipment()).map((q) => q.name), [
+      'Olympic bar',
+      'Flat bench',
+    ]);
+    expect((await env.catalogue.getMovements()).map((v) => v.name), [
+      'Pressing',
+    ]);
+  });
 
   test(
     'a seed with a broken reference is rejected and imports nothing',

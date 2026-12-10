@@ -33,6 +33,46 @@ List<Muscle> visibleMuscles(Ref ref) => [
     if (!m.hidden) m,
 ];
 
+/// Every equipment entry, hidden ones included, in display order.
+@Riverpod(keepAlive: true)
+Stream<List<EquipmentItem>> equipment(Ref ref) =>
+    ref.watch(catalogueRepositoryProvider).watchEquipment();
+
+@Riverpod(keepAlive: true)
+Map<String, EquipmentItem> equipmentById(Ref ref) => {
+  for (final q in ref.watch(equipmentProvider).value ?? const <EquipmentItem>[])
+    q.id: q,
+};
+
+/// The equipment offered in filters and pickers (hidden left out).
+@Riverpod(keepAlive: true)
+List<EquipmentItem> visibleEquipment(Ref ref) => [
+  for (final q in ref.watch(equipmentProvider).value ?? const <EquipmentItem>[])
+    if (!q.hidden) q,
+];
+
+/// Every movement, hidden ones included, A–Z.
+@Riverpod(keepAlive: true)
+Stream<List<Movement>> movements(Ref ref) =>
+    ref.watch(catalogueRepositoryProvider).watchMovements();
+
+/// Movements by id. A hidden movement still groups its exercises.
+@Riverpod(keepAlive: true)
+Map<String, Movement> movementsById(Ref ref) => {
+  for (final v in ref.watch(movementsProvider).value ?? const <Movement>[])
+    v.id: v,
+};
+
+/// Number of exercises using each equipment entry.
+@riverpod
+Stream<Map<String, int>> equipmentExerciseCounts(Ref ref) =>
+    ref.watch(catalogueRepositoryProvider).watchExerciseCountByEquipment();
+
+/// Number of exercises under each movement.
+@riverpod
+Stream<Map<String, int>> movementExerciseCounts(Ref ref) =>
+    ref.watch(catalogueRepositoryProvider).watchExerciseCountByMovement();
+
 /// Number of exercises tagged with each muscle.
 @riverpod
 Stream<Map<String, int>> muscleExerciseCounts(Ref ref) =>
