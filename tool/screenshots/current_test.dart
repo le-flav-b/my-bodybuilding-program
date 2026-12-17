@@ -200,6 +200,28 @@ void main() {
       await shot(tester, 'player_match-load');
     });
 
+    testWidgets('player match load inline ($theme)', (tester) async {
+      // No history, so no "Last …" on the Target line: the pill fits there.
+      final (app, _, data) = await start(tester, _Data.program);
+      final id = (await tester.runAsync(data.startPush))!;
+      await app.settle(tester);
+      await tester.runAsync(() async {
+        final set = (await data.detail(id)).exercises.first.sets.first;
+        await workouts(app).logSet(
+          set.id,
+          reps: 10,
+          load: 42.5,
+          unitId: WorkoutData.kgUnit,
+          startRest: false,
+        );
+      });
+      await app.settle(tester);
+      await go(tester, app, Routes.workout);
+      await tester.tap(find.byTooltip(Strings.hideImages));
+      await app.settle(tester);
+      await shot(tester, 'player_match-load-inline');
+    });
+
     testWidgets('player timed ($theme)', (tester) async {
       final (app, _, data) = await start(tester, _Data.recent);
       final id = await pushInProgress(tester, app, data);

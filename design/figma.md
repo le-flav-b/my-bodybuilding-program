@@ -8,7 +8,7 @@ Last refresh: **2026-12-17** (Figma refresh session, app v1.0.6). The Figma file
 |---|---|---|
 | `Archive (legacy FR)` (0:1) | [open](https://www.figma.com/design/ut2qBne1bdpEzGoDeNldNK/My-Bodybuilding-Program?node-id=0-1) | Old design, untouched |
 | `Foundations & Components` (1726:2) | [open](https://www.figma.com/design/ut2qBne1bdpEzGoDeNldNK/My-Bodybuilding-Program?node-id=1726-2) | Variables and text styles equal to `tokens.json`; components from the design session (unchanged); the 5 design-session sheets, now with their images |
-| `Screens & Prototype` (1726:3) | [open](https://www.figma.com/design/ut2qBne1bdpEzGoDeNldNK/My-Bodybuilding-Program?node-id=1726-3) | 102 frames (51 states × light/dark) with the app screenshots, captions, prototype hotspots and 8 flow starting points |
+| `Screens & Prototype` (1726:3) | [open](https://www.figma.com/design/ut2qBne1bdpEzGoDeNldNK/My-Bodybuilding-Program?node-id=1726-3) | 104 frames (52 states × light/dark) with the app screenshots, captions, prototype hotspots and 8 flow starting points |
 
 ## Foundations & Components (1726:2)
 
@@ -19,7 +19,7 @@ Last refresh: **2026-12-17** (Figma refresh session, app v1.0.6). The Figma file
 
 ## Screens & Prototype (1726:3)
 
-Layout: a **light** block, then a **dark** block below it. Each block has one row per tab (Today & workout, Program, Progress, Profile & settings), frames 412 × 915 every 476 px, a caption above each frame. Frame name `<stem> / <theme>`; the fill is the PNG `design/screens/<stem>_<theme>.png` (uploaded with `upload_assets` straight onto the frame, scale mode Fill). Checked with `use_figma`: 102/102 frames have an image fill.
+Layout: a **light** block, then a **dark** block below it. Each block has one row per tab (Today & workout, Program, Progress, Profile & settings), frames 412 × 915 every 476 px, a caption above each frame. Frame name `<stem> / <theme>`; the fill is the PNG `design/screens/<stem>_<theme>.png` (uploaded with `upload_assets` straight onto the frame, scale mode Fill). Checked with `use_figma`: 104/104 frames have an image fill.
 
 Prototype: 216 transparent hotspot rectangles (`hotspot → <stem>`, no fill) inside the frames, each *On click → Navigate*, dissolve 200 ms, ease out; light frames link to light frames, dark to dark. Flow starting points (light and dark each):
 
@@ -41,6 +41,7 @@ Main links: Today Start → Preview → Start workout → Player (Done → New b
 | `preview_default` | Session preview | 1745:16 | 1745:124 |
 | `player_reps` | Player · reps | 1745:18 | 1745:126 |
 | `player_match-load` | Player · match load (Use 42.5 kg) | 1745:20 | 1745:128 |
+| `player_match-load-inline` | Player · match load on the Target line | 1747:2 | 1747:4 |
 | `player_new-best` | Player · new best | 1745:22 | 1745:130 |
 | `player_resting` | Player · resting | 1745:24 | 1745:132 |
 | `player_up-next` | Player · resting, Up next sheet | 1745:26 | 1745:134 |
@@ -91,7 +92,7 @@ Main links: Today Start → Preview → Start workout → Player (Done → New b
 ## Figma calls used (2026-12-17)
 
 - **Read calls: 3** (the session budget): 1 `get_metadata` (page list, confirmed the 3 pages and their ids), 2 `get_screenshot` (one per working page). The two screenshots are hosted on `www.figma.com`, which this cloud environment does not allow, so they could not be downloaded; the visual check was done with `use_figma` (`node.screenshot()` of a light and a dark frame) and the structural check with `use_figma` (fills, sizes, hotspots, flows).
-- Write calls: 1 `create_session`, 6 `use_figma` (2 inventories, the Screens page rebuild, the Foundations update, 2 checks; plus 1 inline render), 2 `upload_assets` (60 + 47 images, all placed on their target nodes; one upload was retried once after a proxy reset).
+- Write calls: 1 `create_session`, 9 `use_figma` (2 inventories, the Screens page rebuild, the Foundations update, 3 checks, 1 inline render, 1 insert of the match-load-inline frames after `main` changed the player), 3 `upload_assets` (60 + 47 images, then 8 re-renders after that change; all placed on their target nodes; one upload was retried once after a proxy reset).
 
 ## Next refresh
 

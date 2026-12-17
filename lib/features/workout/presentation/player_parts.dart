@@ -883,29 +883,15 @@ class _CurrentSetCardState extends ConsumerState<CurrentSetCard> {
       ),
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, AppSpacing.md),
-            child: Row(
-              children: [
-                SetNumberBadge(number: widget.number, active: true),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    Strings.target(targetText),
-                    style: context.text.titleMedium!.copyWith(
-                      fontFeatures: AppTheme.tabular,
-                    ),
-                  ),
-                ),
-                if (l != null) ...[
-                  Icon(
-                    Symbols.history_rounded,
-                    size: 16,
-                    color: colors.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    Strings.lastLong(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final targetLabel = Strings.target(targetText);
+              final targetStyle = context.text.titleMedium!.copyWith(
+                fontFeatures: AppTheme.tabular,
+              );
+              final lastLabel = l == null
+                  ? null
+                  : Strings.lastLong(
                       PlanFormat.set(
                         reps: l.reps,
                         seconds: l.seconds,
@@ -913,36 +899,105 @@ class _CurrentSetCardState extends ConsumerState<CurrentSetCard> {
                         unitId: l.unitId,
                         units: (id) => unitsById[id],
                       ),
-                    ),
-                    style: context.text.bodySmall!.copyWith(
-                      fontFeatures: AppTheme.tabular,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (offer != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: Row(
-                children: [
-                  const Spacer(),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Center(
-                      child: MatchLoadButton(
-                        label: Strings.useLoad(
-                          '${unitsById[offer.unitId]?.formatValue(offer.load) ?? formatLoadValue(offer.load, 2)}'
-                          ' ${unitsById[offer.unitId]?.name ?? ''}',
-                        ),
-                        onPressed: () => _applyOffer(offer),
+                    );
+              final lastStyle = context.text.bodySmall!.copyWith(
+                fontFeatures: AppTheme.tabular,
+              );
+              final pill = offer == null
+                  ? null
+                  : MatchLoadButton(
+                      label: Strings.useLoad(
+                        '${unitsById[offer.unitId]?.formatValue(offer.load) ?? formatLoadValue(offer.load, 2)}'
+                        ' ${unitsById[offer.unitId]?.name ?? ''}',
+                      ),
+                      onPressed: () => _applyOffer(offer),
+                    );
+              // The pill goes on the Target line when everything fits at
+              // the current text size; otherwise above the load box.
+              var inHeader = false;
+              if (pill != null) {
+                final scaler = MediaQuery.textScalerOf(context);
+                double width(String text, TextStyle style) {
+                  final painter = TextPainter(
+                    text: TextSpan(text: text, style: style),
+                    textDirection: TextDirection.ltr,
+                    textScaler: scaler,
+                    maxLines: 1,
+                  )..layout();
+                  final w = painter.width;
+                  painter.dispose();
+                  return w;
+                }
+
+                final needed =
+                    8 + // card padding inside the row
+                    24 +
+                    AppSpacing.md + // number badge
+                    width(targetLabel, targetStyle) +
+                    (lastLabel == null
+                        ? 0
+                        : 16 + 4 + width(lastLabel, lastStyle)) +
+                    AppSpacing.sm +
+                    MatchLoadButton.chromeWidth +
+                    width(pill.label, MatchLoadButton.labelStyle(context)) +
+                    AppSpacing.sm; // slack
+                inHeader = needed <= constraints.maxWidth;
+              }
+              return Padding(
+                padding: EdgeInsets.fromLTRB(
+                  4,
+                  0,
+                  4,
+                  pill != null && !inHeader ? AppSpacing.xs : AppSpacing.md,
+                ),
+                child: Column(
+                  children: [
+                    ConstrainedBox(
+                      // Same height with or without the pill.
+                      constraints: const BoxConstraints(minHeight: 28),
+                      child: Row(
+                        children: [
+                          SetNumberBadge(number: widget.number, active: true),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Text(
+                              targetLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: targetStyle,
+                            ),
+                          ),
+                          if (lastLabel != null) ...[
+                            Icon(
+                              Symbols.history_rounded,
+                              size: 16,
+                              color: colors.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(lastLabel, style: lastStyle),
+                          ],
+                          if (pill != null && inHeader) ...[
+                            const SizedBox(width: AppSpacing.sm),
+                            pill,
+                          ],
+                        ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
+                    if (pill != null && !inHeader) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Row(
+                        children: [
+                          const Spacer(),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(child: Center(child: pill)),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            },
+          ),
           Row(
             children: [
               Expanded(child: goalStepper),
@@ -1022,12 +1077,19 @@ class AddSetButton extends ConsumerWidget {
   );
 }
 
-/// A small "Use 42.5 kg" pill above the load stepper of the next set.
+/// A small "Use 42.5 kg" pill on the Target line of the next set (or
+/// above its load box when that line is too narrow).
 class MatchLoadButton extends StatelessWidget {
   const new({required this.label, required this.onPressed, super.key});
 
   final String label;
   final VoidCallback onPressed;
+
+  /// Horizontal padding, icon and gap around the label.
+  static const double chromeWidth = 10 + 16 + 8 + 10;
+
+  static TextStyle labelStyle(BuildContext context) =>
+      context.text.labelMedium!.copyWith(fontFeatures: AppTheme.tabular);
 
   @override
   Widget build(BuildContext context) => FilledButton.tonalIcon(
@@ -1042,9 +1104,7 @@ class MatchLoadButton extends StatelessWidget {
       visualDensity: VisualDensity.compact,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       iconSize: 16,
-      textStyle: context.text.labelMedium!.copyWith(
-        fontFeatures: AppTheme.tabular,
-      ),
+      textStyle: labelStyle(context),
     ),
     icon: const Icon(Symbols.south_rounded),
     label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),

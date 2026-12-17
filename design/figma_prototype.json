@@ -37,6 +37,10 @@
      "Player · match load (Use 42.5 kg)"
     ],
     [
+     "player_match-load-inline",
+     "Player · match load on the Target line"
+    ],
+    [
      "player_new-best",
      "Player · new best"
     ],
@@ -1315,7 +1319,8 @@
     ],
     "profile_default"
    ]
-  ]
+  ],
+  "player_match-load-inline": []
  },
  "flows": [
   [

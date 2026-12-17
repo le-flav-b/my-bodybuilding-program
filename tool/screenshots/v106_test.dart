@@ -20,7 +20,10 @@ void main() {
   for (final mode in [AppThemeMode.light, AppThemeMode.dark]) {
     final theme = mode.name;
 
-    Future<(TestApp, WorkoutData, String)> start(WidgetTester tester) async {
+    Future<(TestApp, WorkoutData, String)> start(
+      WidgetTester tester, {
+      bool history = true,
+    }) async {
       usePhoneFrame(tester);
       final app = TestApp();
       await tester.runAsync(
@@ -31,8 +34,10 @@ void main() {
       await tester.runAsync(demo.create);
       await app.settle(tester);
       final data = WorkoutData(app, demo);
-      await tester.runAsync(data.pastWorkouts);
-      await app.settle(tester);
+      if (history) {
+        await tester.runAsync(data.pastWorkouts);
+        await app.settle(tester);
+      }
       final id = (await tester.runAsync(data.startPush))!;
       await app.settle(tester);
       app.container.read(routerProvider).push(Routes.workout).ignore();
@@ -60,6 +65,25 @@ void main() {
       await tester.tap(find.byTooltip(Strings.hideImages));
       await app.settle(tester);
       await capture(tester, 'v106_player_match-load_$theme');
+    });
+
+    testWidgets('player match load inline ($theme)', (tester) async {
+      // No "Last …" on the Target line: the pill fits next to the target.
+      final (app, data, id) = await start(tester, history: false);
+      await tester.runAsync(() async {
+        final set = (await data.detail(id)).exercises.first.sets.first;
+        await workouts(app).logSet(
+          set.id,
+          reps: 10,
+          load: 42.5,
+          unitId: WorkoutData.kgUnit,
+          startRest: false,
+        );
+      });
+      await app.settle(tester);
+      await tester.tap(find.byTooltip(Strings.hideImages));
+      await app.settle(tester);
+      await capture(tester, 'v106_player_match-load-inline_$theme');
     });
 
     testWidgets('player add setup note ($theme)', (tester) async {
