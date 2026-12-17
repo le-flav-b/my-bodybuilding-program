@@ -11,7 +11,6 @@ import 'package:my_bodybuilding_program/app/widgets/alternating_exercise_images.
 import 'package:my_bodybuilding_program/app/widgets/common.dart';
 import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogue_providers.dart';
 import 'package:my_bodybuilding_program/features/program/domain/plan_format.dart';
-import 'package:my_bodybuilding_program/features/settings/presentation/units_providers.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout_clock.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_parts.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/workout_controller.dart';
@@ -29,8 +28,8 @@ Future<void> showUpNextSheet(BuildContext context, String workoutExerciseId) =>
     );
 
 /// The next exercise to prepare during the rest: a compact countdown (still
-/// running) with Skip, the images alternating, name, form cues, my setup
-/// note (editable) and the sets still planned.
+/// running) with Skip, the images alternating, name, muscles, form cues and
+/// my setup note (editable).
 class UpNextSheet extends ConsumerStatefulWidget {
   const new({required this.workoutExerciseId, super.key});
 
@@ -71,16 +70,11 @@ class _UpNextSheetState extends ConsumerState<UpNextSheet> {
     final colors = context.colors;
     final info = ref.watch(exerciseProvider(exercise.exerciseId));
     final muscles = ref.watch(exerciseMuscleNamesProvider(exercise.exerciseId));
-    final units = ref.watch(loadUnitsByIdProvider);
     final cues = (info?.description ?? '').trim();
     final remaining = WorkoutClock.restRemainingSeconds(
       detail.workout,
       ref.watch(nowProvider),
     );
-    final planned = [
-      for (final (i, s) in exercise.sets.indexed)
-        if (!s.isDone) (i + 1, s),
-    ];
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.85,
@@ -108,7 +102,6 @@ class _UpNextSheetState extends ConsumerState<UpNextSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Overline(Strings.upNext, color: colors.primary),
                   Text(
                     info?.name ?? '',
                     style: context.text.headlineSmall!.copyWith(
@@ -133,32 +126,6 @@ class _UpNextSheetState extends ConsumerState<UpNextSheet> {
                     const SizedBox(height: AppSpacing.md),
                   ],
                   SetupNoteStrip(exerciseId: exercise.exerciseId),
-                  if (planned.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    Overline(
-                      Strings.plannedSets,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    for (final (number, set) in planned)
-                      SizedBox(
-                        height: 44,
-                        child: Row(
-                          children: [
-                            SetNumberBadge(number: number),
-                            const SizedBox(width: AppSpacing.md),
-                            Flexible(
-                              child: SetValueText(
-                                reps: set.target.reps,
-                                seconds: set.target.seconds,
-                                isMax: set.target.isMax,
-                                load: set.target.load,
-                                unit: units[set.target.unitId],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
                 ],
               ),
             ),

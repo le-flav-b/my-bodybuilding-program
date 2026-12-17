@@ -348,6 +348,7 @@ Future<void> editSetupNoteFlow(
     label: Strings.myNotes,
     initial: current,
     helper: Strings.myNotesHint,
+    allowEmpty: true,
   );
   if (text == null) return;
   await controller.saveNote(exerciseId, text);
@@ -776,12 +777,9 @@ class _CurrentSetCardState extends ConsumerState<CurrentSetCard> {
 
   /// "Use 42.5 kg": the next set takes the load just done (this workout).
   void _applyOffer(MatchLoadOffer offer) {
-    final original = widget.set.target.load;
-    if (original != null) {
-      ref
-          .read(matchLoadMemoryProvider.notifier)
-          .remember(widget.set.id, original);
-    }
+    ref
+        .read(matchLoadMemoryProvider.notifier)
+        .remember(widget.set.id, widget.set.target.load);
     setState(() {
       _load = offer.load;
       _unitId = offer.unitId;
@@ -924,6 +922,27 @@ class _CurrentSetCardState extends ConsumerState<CurrentSetCard> {
               ],
             ),
           ),
+          if (offer != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Row(
+                children: [
+                  const Spacer(),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Center(
+                      child: MatchLoadButton(
+                        label: Strings.useLoad(
+                          '${unitsById[offer.unitId]?.formatValue(offer.load) ?? formatLoadValue(offer.load, 2)}'
+                          ' ${unitsById[offer.unitId]?.name ?? ''}',
+                        ),
+                        onPressed: () => _applyOffer(offer),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Row(
             children: [
               Expanded(child: goalStepper),
@@ -931,20 +950,6 @@ class _CurrentSetCardState extends ConsumerState<CurrentSetCard> {
               Expanded(child: loadStepper),
             ],
           ),
-          if (offer != null)
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: MatchLoadButton(
-                  label: Strings.useLoad(
-                    '${unitsById[offer.unitId]?.formatValue(offer.load) ?? formatLoadValue(offer.load, 2)}'
-                    ' ${unitsById[offer.unitId]?.name ?? ''}',
-                  ),
-                  onPressed: () => _applyOffer(offer),
-                ),
-              ),
-            ),
           const SizedBox(height: AppSpacing.md),
           if (widget.onStart case final onStart?)
             Row(
@@ -1017,7 +1022,7 @@ class AddSetButton extends ConsumerWidget {
   );
 }
 
-/// "⇣ Use 42.5 kg" under the load stepper of the next set.
+/// A small "Use 42.5 kg" pill above the load stepper of the next set.
 class MatchLoadButton extends StatelessWidget {
   const new({required this.label, required this.onPressed, super.key});
 
@@ -1031,13 +1036,17 @@ class MatchLoadButton extends StatelessWidget {
       // Yellow (secondary) is kept for records and the setup note.
       backgroundColor: context.colors.primaryContainer,
       foregroundColor: context.colors.onPrimaryContainer,
+      minimumSize: const Size(0, 28),
+      maximumSize: const Size(double.infinity, 28),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       visualDensity: VisualDensity.compact,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      textStyle: context.text.labelLarge!.copyWith(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      iconSize: 16,
+      textStyle: context.text.labelMedium!.copyWith(
         fontFeatures: AppTheme.tabular,
       ),
     ),
-    icon: const Icon(Symbols.input_rounded, size: 18),
-    label: Text(label),
+    icon: const Icon(Symbols.south_rounded),
+    label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
   );
 }

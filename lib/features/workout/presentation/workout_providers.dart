@@ -142,7 +142,7 @@ class PlayerImagesExpanded extends _$PlayerImagesExpanded {
 /// load a set had before the shortcut changed it, and the sets whose load I
 /// changed myself (no offer on those).
 typedef MatchLoadMemoryState = ({
-  Map<String, double> originalLoads,
+  Map<String, double?> originalLoads,
   Set<String> declined,
 });
 
@@ -151,7 +151,8 @@ class MatchLoadMemory extends _$MatchLoadMemory {
   @override
   MatchLoadMemoryState build() => (originalLoads: const {}, declined: const {});
 
-  void remember(String setId, double originalLoad) => state = (
+  /// [originalLoad] is null for a set planned at bodyweight.
+  void remember(String setId, double? originalLoad) => state = (
     originalLoads: {...state.originalLoads, setId: originalLoad},
     declined: state.declined,
   );

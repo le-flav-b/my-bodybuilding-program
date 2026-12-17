@@ -74,8 +74,6 @@ void main() {
   Future<void> skipRest(WidgetTester tester) =>
       tapAndSettle(tester, find.text(Strings.skip));
 
-  final upNextTitle = find.text(Strings.upNext.toUpperCase());
-
   group('Tap a value to type it', () {
     testWidgets('load and reps open their keypad on a tap', (tester) async {
       await start(tester);
@@ -149,6 +147,33 @@ void main() {
         40,
       );
       expect(id, isNotEmpty);
+    });
+
+    testWidgets('a bodyweight set done with a load offers it next', (
+      tester,
+    ) async {
+      await start(tester);
+      final id = await openPush(tester);
+      final plank = (await active(tester)).exercises[2];
+      await db(tester, () => workouts().setCurrentExercise(id, plank.id));
+      await db(
+        tester,
+        () => workouts().logSet(
+          plank.sets.first.id,
+          seconds: 45,
+          load: 10,
+          unitId: WorkoutData.kgUnit,
+          startRest: false,
+        ),
+      );
+      final use = find.text(Strings.useLoad('10 kg'));
+      expect(use, findsOneWidget);
+      await tapAndSettle(tester, use);
+      expect(use, findsNothing);
+      final sets = (await active(tester)).exercises[2].sets;
+      expect(sets[1].target.load, 10);
+      expect(sets[1].target.seconds, 45);
+      expect(sets[2].target.load, isNull);
     });
 
     testWidgets('never offered across units', (tester) async {
@@ -236,43 +261,35 @@ void main() {
   });
 
   group('Up next', () {
-    testWidgets('opens when the next set is another exercise, closes at the '
-        'end of the rest', (tester) async {
+    Finder inSheet(Finder f) =>
+        find.descendant(of: find.byType(UpNextSheet), matching: f);
+
+    testWidgets('never opens by itself; the NEXT card opens it; it closes '
+        'at the end of the rest', (tester) async {
       await start(tester);
       final id = await openPush(tester);
       await db(tester, () => data.logFirstSets(id, 3));
       await db(tester, () => workouts().endRest(id));
       await tapAndSettle(tester, find.text(Strings.done));
+      expect((await active(tester)).workout.isResting, isTrue);
+      expect(find.byType(UpNextSheet), findsNothing);
+
+      await tapAndSettle(
+        tester,
+        find.text(Strings.nextUpExercise.toUpperCase()),
+      );
       expect(find.byType(UpNextSheet), findsOneWidget);
-      final sheet = find.byType(UpNextSheet);
-      expect(
-        find.descendant(of: sheet, matching: find.text('Bench dip')),
-        findsOneWidget,
-      );
-      expect(find.descendant(of: sheet, matching: upNextTitle), findsOneWidget);
-      expect(
-        find.descendant(
-          of: sheet,
-          matching: find.textContaining('Hands on a bench'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: sheet, matching: find.text(Strings.addSetupNote)),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: sheet,
-          matching: find.text(Strings.plannedSets.toUpperCase()),
-        ),
-        findsOneWidget,
-      );
+      expect(inSheet(find.text('Bench dip')), findsOneWidget);
+      expect(inSheet(find.textContaining('Hands on a bench')), findsOneWidget);
+      expect(inSheet(find.text(Strings.addSetupNote)), findsOneWidget);
+      // No title, no planned sets.
+      expect(inSheet(find.text('UP NEXT')), findsNothing);
+      expect(inSheet(find.text('PLANNED SETS')), findsNothing);
       // The compact countdown runs.
-      expect(find.descendant(of: sheet, matching: find.text('2:00')), findsOne);
+      expect(inSheet(find.text('2:00')), findsOneWidget);
       app.clock.advance(const Duration(seconds: 5));
       await tester.pump(const Duration(seconds: 5));
-      expect(find.descendant(of: sheet, matching: find.text('1:55')), findsOne);
+      expect(inSheet(find.text('1:55')), findsOneWidget);
 
       // The rest ends: the sheet closes, the player moves on.
       app.clock.advance(const Duration(seconds: 120));
@@ -283,23 +300,19 @@ void main() {
       expect(find.text('Bench dip'), findsWidgets);
     });
 
-    testWidgets('same exercise: no sheet; the Up next button opens it, a '
-        'swipe closes it', (tester) async {
+    testWidgets('same exercise: the sheet shows it; a swipe closes it', (
+      tester,
+    ) async {
       await start(tester);
       await openPush(tester);
       await tapAndSettle(tester, find.text(Strings.done));
-      expect((await active(tester)).workout.isResting, isTrue);
       expect(find.byType(UpNextSheet), findsNothing);
-
-      await tapAndSettle(tester, find.text(Strings.upNext));
-      expect(find.byType(UpNextSheet), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(UpNextSheet),
-          matching: find.text('Bench dip'),
-        ),
-        findsOneWidget,
+      await tapAndSettle(
+        tester,
+        find.text(Strings.nextSetOf(2, 4).toUpperCase()),
       );
+      expect(inSheet(find.text('Barbell bench press')), findsOneWidget);
+      expect(inSheet(find.textContaining('Bench 3rd hole')), findsOneWidget);
       await tester.drag(
         find.text(Strings.restLabel.toUpperCase()).last,
         const Offset(0, 800),
@@ -315,16 +328,34 @@ void main() {
       await start(tester);
       await openPush(tester);
       await tapAndSettle(tester, find.text(Strings.done));
-      await tapAndSettle(tester, find.text(Strings.upNext));
       await tapAndSettle(
         tester,
-        find.descendant(
-          of: find.byType(UpNextSheet),
-          matching: find.text(Strings.skip),
-        ),
+        find.text(Strings.nextSetOf(2, 4).toUpperCase()),
       );
+      await tapAndSettle(tester, inSheet(find.text(Strings.skip)));
       expect(find.byType(UpNextSheet), findsNothing);
       expect((await active(tester)).workout.isResting, isFalse);
+    });
+
+    testWidgets('an emptied setup note goes back to "Add setup note"', (
+      tester,
+    ) async {
+      await start(tester);
+      await openPush(tester);
+      await tapAndSettle(tester, find.text(Strings.done));
+      await tapAndSettle(
+        tester,
+        find.text(Strings.nextSetOf(2, 4).toUpperCase()),
+      );
+      await tapAndSettle(tester, inSheet(find.textContaining('Bench 3rd')));
+      await tester.enterText(find.byType(TextField).last, '');
+      await tapAndSettle(tester, find.text(Strings.save).last);
+      expect(inSheet(find.text(Strings.addSetupNote)), findsOneWidget);
+      final notes = await db(
+        tester,
+        () => app.container.read(catalogueRepositoryProvider).getNotes(),
+      );
+      expect(notes.containsKey(demo.ex('bench_press_barbell')), isFalse);
     });
   });
 }

@@ -436,8 +436,7 @@ abstract final class Strings {
   static const String setupNote = 'Setup note';
   static const String addSetupNote = 'Add setup note';
   static String useLoad(String load) => 'Use $load';
-  static const String upNext = 'Up next';
-  static const String plannedSets = 'Planned sets';
+  static const String showExerciseDetails = 'Show exercise details';
   static const String changeUnit = 'Change unit';
   static String target(String value) => 'Target $value';
   static String lastShort(String value) => 'last $value';
