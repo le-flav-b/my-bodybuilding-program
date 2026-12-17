@@ -12,7 +12,7 @@ import '../../test/helpers/workout_data.dart';
 import 'harness.dart';
 
 /// Renders the v1.0.6 workout screens (match load, setup note to add, the
-/// "Up next" sheet over the rest) in light and dark. Run with
+/// "Up next" sheet opened from the rest view's NEXT card) in light and dark. Run with
 /// `flutter test tool/screenshots`.
 void main() {
   setUpAll(loadAppFonts);
@@ -82,6 +82,10 @@ void main() {
       app.clock.advance(const Duration(minutes: 2));
       await reveal(tester, find.text(Strings.done));
       await tester.tap(find.text(Strings.done));
+      await app.settle(tester);
+      final next = find.text(Strings.nextUpExercise.toUpperCase());
+      await reveal(tester, next);
+      await tester.tap(next);
       await app.settle(tester);
       await capture(tester, 'v106_player_up-next_$theme');
     });

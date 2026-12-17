@@ -1,7 +1,7 @@
 name: my_bodybuilding_program
 description: "Plan training, guide workouts set by set, track progress."
 publish_to: 'none'
-version: 1.0.6+12
+version: 1.0.6+13
 
 environment:
   sdk: ^3.14.0

@@ -49,8 +49,7 @@ import 'package:my_bodybuilding_program/features/workout/presentation/workout_pr
 }
 
 /// Between two sets: what was just logged (with Edit), the rest ring with
-/// −15 / Skip / +15, what comes next and an "Up next" button (the next
-/// exercise's sheet).
+/// −15 / Skip / +15, and what comes next (tap it: the "Up next" sheet).
 class RestView extends ConsumerWidget {
   const new({required this.detail, super.key});
 
@@ -146,14 +145,6 @@ class RestView extends ConsumerWidget {
               exercise: exercise,
               set: set,
               sameExercise: exercise.id == detail.currentExercise?.id,
-            ),
-          ],
-          if (detail.upNextExercise case final upNext?) ...[
-            const SizedBox(height: AppSpacing.sm),
-            TextButton.icon(
-              onPressed: () => unawaited(showUpNextSheet(context, upNext.id)),
-              icon: const Icon(Symbols.visibility_rounded),
-              label: const Text(Strings.upNext),
             ),
           ],
         ],
@@ -254,45 +245,54 @@ class _NextUpCard extends ConsumerWidget {
     final lastText = last == null
         ? ''
         : ' ${PlanFormat.dot} ${Strings.lastShort(shortSetText(last.reps, last.seconds, last.load, units(last.unitId ?? '')))}';
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
+    return Material(
+      color: colors.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Row(
-        children: [
-          ExerciseThumb(exerciseId: exercise.exerciseId, size: 48),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Overline(
-                  sameExercise
-                      ? Strings.nextSetOf(index + 1, exercise.sets.length)
-                      : Strings.nextUpExercise,
-                  color: colors.onSurfaceVariant,
+        onTap: () => unawaited(showUpNextSheet(context, exercise.id)),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Row(
+            children: [
+              ExerciseThumb(exerciseId: exercise.exerciseId, size: 48),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Overline(
+                      sameExercise
+                          ? Strings.nextSetOf(index + 1, exercise.sets.length)
+                          : Strings.nextUpExercise,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    Text(
+                      target,
+                      style: context.text.titleMedium!.copyWith(
+                        fontSize: 18,
+                        fontFeatures: AppTheme.tabular,
+                      ),
+                    ),
+                    Text(
+                      '$name$lastText',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.bodyMedium!.copyWith(
+                        fontFeatures: AppTheme.tabular,
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  target,
-                  style: context.text.titleMedium!.copyWith(
-                    fontSize: 18,
-                    fontFeatures: AppTheme.tabular,
-                  ),
-                ),
-                Text(
-                  '$name$lastText',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.bodyMedium!.copyWith(
-                    fontFeatures: AppTheme.tabular,
-                  ),
-                ),
-              ],
-            ),
+              ),
+              Icon(
+                Symbols.expand_less_rounded,
+                semanticLabel: Strings.showExerciseDetails,
+                color: colors.onSurfaceVariant,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

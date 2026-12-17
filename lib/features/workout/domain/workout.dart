@@ -142,22 +142,6 @@ abstract class WorkoutDetail with _$WorkoutDetail {
     return null;
   }
 
-  /// The exercise to prepare for during a rest: the next unfinished
-  /// exercise after the current one (null when there is none).
-  WorkoutExercise? get upNextExercise {
-    final current = currentExercise;
-    return current == null ? null : nextUnfinishedAfter(current.id);
-  }
-
-  /// The set that comes after the rest belongs to another exercise than
-  /// the current one (the "Up next" sheet opens by itself).
-  bool get nextSetIsOtherExercise {
-    final current = currentExercise;
-    if (current == null) return false;
-    if (!current.isSkipped && current.nextSet != null) return false;
-    return upNextExercise?.nextSet != null;
-  }
-
   /// Every exercise is finished (done or skipped).
   bool get isAllFinished =>
       exercises.isNotEmpty && exercises.every((e) => e.isFinished);

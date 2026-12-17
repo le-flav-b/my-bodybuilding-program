@@ -145,54 +145,39 @@ void main() {
     });
   });
 
-  group('Up next', () {
-    WorkoutDetail detail(List<WorkoutExercise> exercises, {String? current}) =>
-        WorkoutDetail(
-          workout: Workout(
-            id: 'w',
-            sessionName: 'Push A',
-            startedAt: start,
-            status: WorkoutStatus.inProgress,
-            lastActivityAt: start,
-            currentExerciseId: current,
-          ),
-          exercises: exercises,
-        );
-
-    test('the next set is another exercise after the last set', () {
-      final d = detail([
-        exercise([done(0), done(1)], id: 'a'),
-        exercise([planned(0)], id: 'b'),
-      ], current: 'a');
-      expect(d.nextSetIsOtherExercise, isTrue);
-      expect(d.upNextExercise?.id, 'b');
+  group('MatchLoad from bodyweight', () {
+    test('a bodyweight set done with a load offers it to the next one', () {
+      final offer = MatchLoad.suggestion(
+        exercise([
+          done(0, load: 10, plannedLoad: null, plannedUnit: null),
+          planned(1, load: null),
+        ]),
+      );
+      expect(offer, (setId: 's1', load: 10.0, unitId: kg));
     });
 
-    test('same exercise: no auto-open, the button still shows the next', () {
-      final d = detail([
-        exercise([done(0), planned(1)], id: 'a'),
-        exercise([planned(0)], id: 'b'),
-      ], current: 'a');
-      expect(d.nextSetIsOtherExercise, isFalse);
-      expect(d.upNextExercise?.id, 'b');
+    test('and the series follows once used', () {
+      final sets = [
+        done(0, load: 10, plannedLoad: null, plannedUnit: null),
+        done(1, load: 10, plannedLoad: 10),
+        planned(2, load: null),
+      ];
+      expect(
+        MatchLoad.suggestion(exercise(sets), originalLoads: {'s1': null}),
+        (setId: 's2', load: 10.0, unitId: kg),
+      );
     });
 
-    test('nothing up next on the last exercise', () {
-      final d = detail([
-        exercise([done(0)], id: 'a'),
-        exercise([done(0), planned(1)], id: 'b'),
-      ], current: 'b');
-      expect(d.nextSetIsOtherExercise, isFalse);
-      expect(d.upNextExercise, isNull);
-    });
-
-    test('a skipped current exercise moves on to the next one', () {
-      final d = detail([
-        exercise([planned(0)], id: 'a', status: WorkoutExerciseStatus.skipped),
-        exercise([planned(0)], id: 'b'),
-      ], current: 'a');
-      expect(d.nextSetIsOtherExercise, isTrue);
-      expect(d.upNextExercise?.id, 'b');
+    test('nothing when the next set has a planned load', () {
+      expect(
+        MatchLoad.suggestion(
+          exercise([
+            done(0, load: 10, plannedLoad: null, plannedUnit: null),
+            planned(1, load: 5),
+          ]),
+        ),
+        isNull,
+      );
     });
   });
 }

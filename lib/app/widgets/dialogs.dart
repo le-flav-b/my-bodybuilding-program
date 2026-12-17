@@ -40,7 +40,8 @@ Future<bool> showConfirmDialog(
 }
 
 /// Asks for a short text (a name). Returns null when cancelled; the result
-/// is trimmed and never empty.
+/// is trimmed, and never empty unless [allowEmpty] (an empty note clears
+/// it).
 Future<String?> showTextPrompt(
   BuildContext context, {
   required String title,
@@ -49,6 +50,7 @@ Future<String?> showTextPrompt(
   String confirmLabel = Strings.save,
   String? helper,
   List<Widget> Function(BuildContext context)? extraActions,
+  bool allowEmpty = false,
 }) {
   return showDialog<String>(
     context: context,
@@ -59,6 +61,7 @@ Future<String?> showTextPrompt(
       confirmLabel: confirmLabel,
       helper: helper,
       extraActions: extraActions,
+      allowEmpty: allowEmpty,
     ),
   );
 }
@@ -71,6 +74,7 @@ class _TextPromptDialog extends StatefulWidget {
     required this.confirmLabel,
     this.helper,
     this.extraActions,
+    this.allowEmpty = false,
   });
 
   final String title;
@@ -79,6 +83,7 @@ class _TextPromptDialog extends StatefulWidget {
   final String confirmLabel;
   final String? helper;
   final List<Widget> Function(BuildContext context)? extraActions;
+  final bool allowEmpty;
 
   @override
   State<_TextPromptDialog> createState() => _TextPromptDialogState();
@@ -97,7 +102,7 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
 
   void _submit() {
     final text = _controller.text.trim();
-    if (text.isNotEmpty) Navigator.of(context).pop(text);
+    if (text.isNotEmpty || widget.allowEmpty) Navigator.of(context).pop(text);
   }
 
   @override
@@ -134,7 +139,9 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
             ListenableBuilder(
               listenable: _controller,
               builder: (context, _) => FilledButton(
-                onPressed: _controller.text.trim().isEmpty ? null : _submit,
+                onPressed: _controller.text.trim().isEmpty && !widget.allowEmpty
+                    ? null
+                    : _submit,
                 child: Text(widget.confirmLabel),
               ),
             ),

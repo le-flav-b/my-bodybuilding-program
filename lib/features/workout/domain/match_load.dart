@@ -2,14 +2,15 @@ import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
 
 /// "Use 42.5 kg" on the next set: offered when the set just before it was
 /// done with a load different from what it was planned at, and the next set
-/// still has that planned load, in the same unit (never converted).
+/// still has that planned load (a load in the same unit, never converted,
+/// or bodyweight).
 typedef MatchLoadOffer = ({String setId, double load, String unitId});
 
 abstract final class MatchLoad {
   /// The offer for [exercise], if any. It applies to the first set still to
   /// do (S); the set just before it (P) must be done with a load L in unit
-  /// u, and S's target must be a load in u equal to P's original target
-  /// load and different from L.
+  /// u, and S's target load must equal P's original target load and differ
+  /// from L: both bodyweight (no load), or both a load in u.
   ///
   /// [originalLoads] holds the target load a set had before the shortcut
   /// changed it (so a straight-set series keeps following, one set at a
@@ -17,7 +18,7 @@ abstract final class MatchLoad {
   /// never get the offer.
   static MatchLoadOffer? suggestion(
     WorkoutExercise exercise, {
-    Map<String, double> originalLoads = const {},
+    Map<String, double?> originalLoads = const {},
     Set<String> declined = const {},
   }) {
     if (exercise.isSkipped) return null;
@@ -31,11 +32,16 @@ abstract final class MatchLoad {
     final unitId = previous.unitId;
     if (logged == null || unitId == null) return null;
     final target = next.target;
-    if (target.load == null || target.unitId != unitId) return null;
     final planned = previous.target;
-    final original = originalLoads[previous.id] ?? planned.load;
-    if (original == null || planned.unitId != unitId) return null;
+    final original = originalLoads.containsKey(previous.id)
+        ? originalLoads[previous.id]
+        : planned.load;
     if (original == logged || target.load != original) return null;
+    // A planned load must be in the unit the set was done in.
+    if (original != null &&
+        (planned.unitId != unitId || target.unitId != unitId)) {
+      return null;
+    }
     return (setId: next.id, load: logged, unitId: unitId);
   }
 }
