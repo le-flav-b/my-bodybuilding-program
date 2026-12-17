@@ -21,7 +21,7 @@ void main() {
   late DemoData demo;
   late WorkoutData data;
 
-  Future<void> start(WidgetTester tester) async {
+  Future<void> start(WidgetTester tester, {bool history = true}) async {
     tester.view.physicalSize = const Size(412 * 3, 915 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -31,8 +31,10 @@ void main() {
     await app.pump(tester);
     await tester.runAsync(demo.create);
     await app.settle(tester);
-    await tester.runAsync(data.pastWorkouts);
-    await app.settle(tester);
+    if (history) {
+      await tester.runAsync(data.pastWorkouts);
+      await app.settle(tester);
+    }
   }
 
   Future<T> db<T>(WidgetTester tester, Future<T> Function() f) async {
@@ -174,6 +176,70 @@ void main() {
       expect(sets[1].target.load, 10);
       expect(sets[1].target.seconds, 45);
       expect(sets[2].target.load, isNull);
+    });
+
+    testWidgets('on the Target line when it fits, above the load otherwise', (
+      tester,
+    ) async {
+      Future<double> offset(bool history) async {
+        await start(tester, history: history);
+        // The test font (Ahem) is much wider than Inter: a wider screen
+        // gives the Target line the room it has on the phone.
+        tester.view.physicalSize = const Size(700 * 3, 915 * 3);
+        await app.settle(tester);
+        final id = await openPush(tester);
+        final set = (await active(tester)).exercises.first.sets.first;
+        await db(
+          tester,
+          () => workouts().logSet(
+            set.id,
+            reps: 10,
+            load: 42.5,
+            unitId: WorkoutData.kgUnit,
+            startRest: false,
+          ),
+        );
+        final use = find.text(Strings.useLoad('42.5 kg'));
+        await reveal(tester, use);
+        final dy =
+            tester.getCenter(use).dy -
+            tester.getCenter(find.text(Strings.target('10 × 40 kg'))).dy;
+        expect(id, isNotEmpty);
+        return dy;
+      }
+
+      // No "Last …" (no history): the pill sits on the Target line.
+      expect((await offset(false)).abs(), lessThan(4));
+    });
+
+    testWidgets('a full Target line puts the pill above the load box', (
+      tester,
+    ) async {
+      await start(tester);
+      final id = await openPush(tester);
+      final set = (await active(tester)).exercises.first.sets.first;
+      await db(
+        tester,
+        () => workouts().logSet(
+          set.id,
+          reps: 10,
+          load: 42.5,
+          unitId: WorkoutData.kgUnit,
+          startRest: false,
+        ),
+      );
+      final use = find.text(Strings.useLoad('42.5 kg'));
+      await reveal(tester, use);
+      final target = find.text(Strings.target('10 × 40 kg'));
+      expect(
+        tester.getCenter(use).dy,
+        greaterThan(tester.getCenter(target).dy + 16),
+      );
+      expect(
+        tester.getCenter(use).dy,
+        lessThan(tester.getCenter(find.text(Strings.load.toUpperCase())).dy),
+      );
+      expect(id, isNotEmpty);
     });
 
     testWidgets('never offered across units', (tester) async {
