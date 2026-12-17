@@ -1,17 +1,16 @@
 # Design: My Bodybuilding Program
 
-Approved design (design session, 2026-11-15; v1.0.1 changes: manual personal records, "Bests" naming, no empty-state art, new app icon; v1.0.4: Settings › Reminders, `repeat` icon on Program's empty state). **This folder is what app sessions read.** Figma mirrors it for viewing only (not updated for v1.0.1).
+Approved design (design session, 2026-11-15; v1.0.1 changes: manual personal records, "Bests" naming, no empty-state art, new app icon; v1.0.4: Settings › Reminders, `repeat` icon on Program's empty state). **This folder is what app sessions read.** Figma mirrors it for viewing only (refreshed for v1.0.6 on 2026-12-17 with the screenshots below; see [`figma.md`](figma.md)).
 
-Since v1.0.1, "PR" means only a personal record logged by hand; the records computed from the training sets are called **Bests**. The HTML previews and the older screenshots still show the v1.0 labels ("New record", "PR" chips); where they differ, this file and the `screens/v101_*` renders win.
+Since v1.0.1, "PR" means only a personal record logged by hand; the records computed from the training sets are called **Bests**. The HTML previews and the component sheets still show the v1.0 labels ("New record", "PR" chips); where they differ, this file and the app screenshots in `screens/` win.
 
 | What | Where |
 |---|---|
 | Tokens (colours light/dark, type, spacing, radius, sizes) | [`tokens.json`](tokens.json) |
 | HTML source of every sheet and screen, light + dark | [`preview/index.html`](preview/index.html) |
 | Clickable prototype (all flows) | [`preview/prototype.html`](preview/prototype.html) |
-| Screenshots `<screen>_<state>_<theme>.png` + component sheets | [`screens/`](screens/) |
-| v1.0.1 screens rendered from the app (`flutter test tool/screenshots`) | [`screens/v101_*.png`](screens/) |
-| v1.0.4 screens rendered from the app (Settings › Reminders, Program empty) | [`screens/v104_*.png`](screens/) |
+| Screenshots of the **current app** (v1.0.6), `<screen>_<state>_<theme>.png`, listed in [§ 6](#6-screenshots-of-the-current-app) | [`screens/`](screens/) |
+| Design-session sheets (v1.0 design, 2026-11-15): `foundations.png`, `components_1..4.png`; v2 cloud backup design: `settings_cloud-*` | [`screens/`](screens/) |
 | What is in Figma and what is left there | [`figma.md`](figma.md) |
 
 Behaviour is specified in Notion (Features, Screens & Navigation). This file covers **visuals and layout**: what each screen is made of, sizes, states and interactions. Where a screen detail added during the design changed the spec, Notion was updated first.
@@ -70,11 +69,11 @@ See `screens/components_1..4.png` and `preview/components-*.html`.
 | **Session card** (Today) | `surfaceContainer`, radius 28, padding 20. Overline "Next session · n of N" (primary), name `headlineMedium`, meta row (exercises, ~duration, last done) with 18 px icons, up to 5 thumbnails 48×48 (radius 8) + "+n", big Start, row of 3 text buttons: Other session · Empty · Skip. |
 | **Session row** (Program, pick sheet) | ≥ 72 high, `surfaceContainerLow`, radius 16. Drag handle, number in a 32 circle, name + meta, `play_circle` icon button. Next session: `primaryContainer` + "Next" badge (primary pill, 20 high). |
 | **Exercise row** | ≥ 80 high. Start image 64 (on the surface), name `titleMedium`, planned sets `bodyMedium` ("4 × 10 · 40 kg", pyramid "12, 10, 8 · 5–7 level", time "3 × 0:45", "3 × max"), last time `bodySmall` with `history` icon. Variants: catalogue (muscles instead of sets, chevron), workout-list status (leading 28 status circle: done `success` ✓ / now `primary` ▶ with tinted row / to do outline ring / skipped grey + strike-through). |
-| **Set row** | Done: 24 circle `success` ✓, logged value, "last …" right; "Best" trophy chip if it beat a training best. Upcoming: grey number, target, last. **Current set card**: `surfaceContainer` radius 16, header (primary number, "Target …", "Last …"), two steppers, big **Done**. "Add set" text button below the list. **Match load** (v1.0.6, `v106_player_match-load_*`): when the set before was done with another load than planned and this set still has that planned load (same unit, or bodyweight), a small pill "Use 42.5 kg" (28 high, `primaryContainer`, `south` arrow 16, `labelMedium`) sits centred above the load box; tap = this set's target takes that load (this workout only). Hidden once used or when I change this set's load. |
+| **Set row** | Done: 24 circle `success` ✓, logged value, "last …" right; "Best" trophy chip if it beat a training best. Upcoming: grey number, target, last. **Current set card**: `surfaceContainer` radius 16, header (primary number, "Target …", "Last …"), two steppers, big **Done**. "Add set" text button below the list. **Match load** (v1.0.6, `player_match-load_*`): when the set before was done with another load than planned and this set still has that planned load (same unit, or bodyweight), a small pill "Use 42.5 kg" (28 high, `primaryContainer`, `south` arrow 16, `labelMedium`) sits centred above the load box; tap = this set's target takes that load (this workout only). Hidden once used or when I change this set's load. |
 | **Stepper** | Label (Reps / Time / Load + unit chip), − and + round 48 buttons, value 32 sp tabular. Pre-filled with the target; a changed value turns `primary`. Reps ±1, time ±5 s, load ± unit step. No load = "Body", negative = "−10" (assisted). Tap the value (v1.0.6; long-press too) → keypad dialog (load dialog / reps / time). Same in the edit-set sheet. |
 | **Unit chip + menu** | 24-high outlined chip "kg ▾" on the load stepper. Menu: units with their step, selected = `primaryContainer` + check, separator, "Manage units". Applies to the remaining sets of that exercise. |
 | **Rest timer** | Ring 280, stroke 12, track `surfaceContainerHigh`, progress `brand`, round cap, drains clockwise from 12 o'clock. Centre: "REST" label, time `timer` 96 sp, "of 1:30". Controls: −15 and +15 round 64 buttons, tonal big Skip. Next-up card below (next set, or next exercise after the last set), with an `expand_less` chevron: tap → Up next sheet (v1.0.6). |
-| **Up next sheet** (v1.0.6, `v106_player_up-next_*`) | Modal bottom sheet with drag handle, at most 85 % of the height. Top: compact rest pill (`surfaceContainerHigh`, full radius: `timer` icon in `brand`, "REST", time `titleLarge` 700 tabular, Skip text button), counting down live. Scrolling body: name `headlineSmall` 700, muscles, alternating images 200 high (side by side with reduce motion; one image still), "FORM CUES" + description, setup note strip (editable; an empty save clears it back to "Add setup note"). About the exercise of the upcoming set (same or next exercise). Opens only from the rest view's NEXT card (never by itself); closes by itself when the rest ends or is skipped; swipe down to close. |
+| **Up next sheet** (v1.0.6, `player_up-next_*`) | Modal bottom sheet with drag handle, at most 85 % of the height. Top: compact rest pill (`surfaceContainerHigh`, full radius: `timer` icon in `brand`, "REST", time `titleLarge` 700 tabular, Skip text button), counting down live. Scrolling body: name `headlineSmall` 700, muscles, alternating images 200 high (side by side with reduce motion; one image still), "FORM CUES" + description, setup note strip (editable; an empty save clears it back to "Add setup note"). About the exercise of the upcoming set (same or next exercise). Opens only from the rest view's NEXT card (never by itself); closes by itself when the rest ends or is skipped; swipe down to close. |
 | **Timed-set timer** | Same ring. Lead-in: `secondary` (yellow) ring, "GET READY", 3-2-1 with beeps. Hold: `primary` ring counts down, "target · last" under the time, big **Stop**; at 0 → beep, set logged automatically, rest starts. Max: no progress arc, counts up, shows best. |
 | **Trophy chip** (`TrophyChip`, was PR chip) | 24 high pill, `trophy` fill, dark text, filled trophy icon: "Best" (training best, default), "Best PR" (personal records), "Heaviest · 42.5 kg", "Longest hold · 1:20". |
 | **Multi-unit chart** (`fl_chart`) | In a `surfaceContainerLow` card. One point per workout (best load / best reps / best time). Each unit its own colour (`chart1..4`) and scale: first visible unit → left axis, second → right axis, others drawn without labels. Unit name above each axis in its colour. Lines only join points of the same unit. Best points: 6 px `trophy` dot with dark outline. Tap/drag: dashed vertical cursor + inverse-surface tooltip (date, best set, "Best"). Legend chips toggle units. Range segmented row 1M / 3M / 6M / 1Y / All. |
@@ -110,10 +109,10 @@ Back, session name, edit (→ Session editor). Meta row. Info line "Changes here
 
 ### Workout player · `screens-workout.html`, `screens-workout-2.html`
 - **Header** 56: close X (→ Leave dialog), session name + "elapsed · ~left" (tabular), **pause**, list view. Below: segmented progress bar, one 4-high segment per exercise (done `success`, current `primary`, skipped `outlineVariant`).
-- **Rep-based** (`player_reps`): exercise block (v1.0.5: full-width 200-high alternating images with a `unfold_less` button top right; collapsed: alternating 96 thumbnail and an `unfold_more` button next to ⋮; the choice holds while the app runs; "EXERCISE 1 / 6" overline, name 24 sp, muscles, "Form cues" expand, ⋮ = swap / skip / change unit; no exercise note since v1.0.6) → personal setup note strip (`secondaryContainer`, pin icon, `edit` icon on the right; tap → "Setup note" dialog, saved at once to my exercise notes; empty: "Add setup note" text button with the pin, `v106_player_add-setup-note_*`) → set rows with the current set card → "Add set". Footer (`surfaceContainerLow`): "NEXT EXERCISE" + name/plan + thumbnail.
+- **Rep-based** (`player_reps`): exercise block (v1.0.5: full-width 200-high alternating images with a `unfold_less` button top right; collapsed: alternating 96 thumbnail and an `unfold_more` button next to ⋮; the choice holds while the app runs; "EXERCISE 1 / 6" overline, name 24 sp, muscles, "Form cues" expand, ⋮ = swap / skip / change unit; no exercise note since v1.0.6) → personal setup note strip (`secondaryContainer`, pin icon, `edit` icon on the right; tap → "Setup note" dialog, saved at once to my exercise notes; empty: "Add setup note" text button with the pin, `player_timed-ready_*`) → set rows with the current set card → "Add set". Footer (`surfaceContainerLow`): "NEXT EXERCISE" + name/plan + thumbnail.
 - **Resting** (`player_resting`): "Set 3 · 10 × 40 kg logged" row with Edit, rest timer, controls, next-up card (tap → **Up next sheet**, v1.0.6, see components), same footer. Replaces the set list while resting; returns to it on Skip / end.
 - **Time-based** (`player_timed`): compact exercise header (alternating 72 thumbnail), set chips (done value / "Set 2" current / upcoming), timer ring (lead-in → hold), big Stop, helper line. Before Start, the current set card shows Time stepper + Log / Start (see components 2).
-- **Best trophy** (`player_trophy`, v1.0.1 render `v101_player_trophy_*`): overlay "New best" as in components.
+- **Best trophy** (`player_new-best`): overlay "New best" as in components.
 - **Paused** (`player_paused`): blurred surface over the player, 96 circle pause icon, "PAUSED", frozen elapsed time 72 sp, explanation + what's next, big Resume, Finish / Discard text buttons.
 - Keep screen on (setting) applies here. Ongoing notification mirrors the rest countdown / "Paused".
 
@@ -125,7 +124,7 @@ Back (to player), "Push A · exercises", "18:22 · 2 / 6 done", pause. Exercise 
 2. Summary: "WORKOUT COMPLETE" overline, session name, date and time range; 3 tiles (Duration, Sets, Exercises x / y); "New bests · n" with best items (trophy circle, exercise · best type, value + "was …"); Workout note field; info line "Next session: Legs"; sticky big **Done** → Today.
 
 ### Program (tab 2) · `screens-program.html`
-Title "Program". "Exercises" entry card (→ catalogue, count). "SESSIONS · LOOP OF 3" + "Drag to reorder". Session rows (tap body → editor, play → preview). Loop note "After Legs, back to Pull A". Extended FAB "Add session" → name dialog (label "Session name", no example hint). No sessions: icon empty state (`repeat`, the loop arrows, since v1.0.4; `screens/v104_program_empty_*`) with "Create your first session".
+Title "Program". "Exercises" entry card (→ catalogue, count). "SESSIONS · LOOP OF 3" + "Drag to reorder". Session rows (tap body → editor, play → preview). Loop note "After Legs, back to Pull A". Extended FAB "Add session" → name dialog (label "Session name", no example hint). No sessions: icon empty state (`repeat`, the loop arrows, since v1.0.4; `screens/program_empty_*`) with "Create your first session".
 
 ### Session editor
 Back, "Edit session", ⋮ (delete session). Name field. Exercise **cards** (drag handle, start image 48, name, one-line summary "4 × 10 · 40 kg · rest 2:00", expand chevron). Expanded card: set table (# · Reps/Time · Load · Unit · ✕), 40-high value boxes ("max" in primary, "Body" grey, "+5"/"−10"), "Add set" (copies last), rest chip "Rest 1:30", delete exercise. Tonal block "Add exercise" (→ picker).
@@ -134,7 +133,7 @@ Back, "Edit session", ⋮ (delete session). Name field. Exercise **cards** (drag
 Back, "Exercises". Search ("Search 427 exercises"; matches names, aliases and movement names), two chip rows: Archived toggle + muscles, then equipment (v1.0.5). Within a row chips are any-of; between rows they combine (muscle AND equipment). Results are **grouped by movement** (v1.0.5): `titleSmall` `onSurfaceVariant` header per movement, A–Z, "Other" (no movement) last. Catalogue rows → Exercise detail. The exercise picker uses the same list. Extended FAB "New exercise". No match → empty state with "Create '…'".
 
 ### Exercise detail / edit
-- **Detail**: back + edit. Alternating images 240 high (screen padding on the sides, no tile). Name 26 sp, measure ("Reps"/"Time"), movement · equipment line (`bodyMedium` `onSurfaceVariant`, e.g. "Bench press · Barbell · Bench"), "Also called: …" aliases (`bodySmall`), muscle chips (primary in `primaryContainer`), description with bullet cues, "My notes / setup" card (editable in place), Progress link card (best + count + sparkline) → Exercise progress, **PR card** (always shown) → Personal records (`v101_exercise-detail_bottom_*`).
+- **Detail**: back + edit. Alternating images 240 high (screen padding on the sides, no tile). Name 26 sp, measure ("Reps"/"Time"), movement · equipment line (`bodyMedium` `onSurfaceVariant`, e.g. "Bench press · Barbell · Bench"), "Also called: …" aliases (`bodySmall`), muscle chips (primary in `primaryContainer`), description with bullet cues, "My notes / setup" card (editable in place), Progress link card (best + count + sparkline) → Exercise progress, **PR card** (always shown) → Personal records (`exercise-detail_default_*`).
 - **Edit**: close + Save. "Photos": two 160-high tiles side by side, **Start** and **End (optional)** (empty: `surfaceContainer` with `add_a_photo`); tap → bottom sheet Camera / Gallery / Remove photo. Removing Start moves End to Start; an End photo picked with no Start becomes the Start. No start photo: "No photo: the muscle placeholder is shown". Name, description fields, Measure segmented (Reps / Time), **Movement** field (outlined, `arrow_drop_down`) → sheet: None, "New movement…" (name dialog), movements A–Z; **Equipment** chips ("the first one picked is the main one": picked chips first, in pick order, filled `primary`, the main one with a `star` icon; then the others outlined), muscle chips (tap 1 = primary filled, 2 = secondary tonal, 3 = off). Bottom: only the action that applies: Delete (never used) or Archive (has history) / Restore (archived).
 
 ### Progress (tab 3) · `screens-progress.html`
@@ -144,9 +143,9 @@ Title + M3 primary tabs **Calendar · Exercises · History**.
 - **History**: month headers with totals, workout rows (date block 48×52, session name + best count badge, "52 min · 18 sets", chevron) → Workout detail.
 
 ### Exercise progress
-Back, exercise name, ⓘ (→ Exercise detail). **PR card** first (v1.0.1). Then the overline "BESTS" and the best tiles (training bests), one per unit (left border in the unit's chart colour). Unit legend chips. Multi-unit chart + range. "All sets · n workouts" grouped by workout: date + session, set pills (unit dot, best pills yellow with trophy). No training yet: the PR card, then a small "Not done yet" note (64 circle `monitoring`) instead of the bests and chart (`v101_exercise-progress_default_*`).
+Back, exercise name, ⓘ (→ Exercise detail). **PR card** first (v1.0.1). Then the overline "BESTS" and the best tiles (training bests), one per unit (left border in the unit's chart colour). Unit legend chips. Multi-unit chart + range. "All sets · n workouts" grouped by workout: date + session, set pills (unit dot, best pills yellow with trophy). No training yet: the PR card, then a small "Not done yet" note (64 circle `monitoring`) instead of the bests and chart (`exercise-progress_default_*`).
 
-### Personal records (v1.0.1) · `screens/v101_personal-records_*`
+### Personal records (v1.0.1) · `screens/personal-records_*`
 From Exercise detail, Exercise progress and Profile. App bar: back, "Personal records" with the exercise name below (`bodyMedium`, `onSurfaceVariant`), ⓘ (→ Exercise detail).
 - **Default**: best card (`secondaryContainer`, radius 28, padding 20: "Best PR" trophy chip, value `displaySmall` 700 tabular, full date, note; if other series exist (other units, or no load) a divider, overline "IN OTHER UNITS" and one line each: value + date). Overline "HISTORY · n". PR rows newest first: value `titleMedium` tabular (+ "Best PR" chip on the current bests), "date · note" `bodyMedium`, ⋮ (Edit PR / Delete PR in red). Tap a row → Edit. Extended FAB "Add PR".
 - **Empty**: icon empty state (trophy), "No PR yet", "A PR is an attempt you make on purpose, when you want. It stays apart from your training sets and their bests.", filled "Add PR".
@@ -156,14 +155,14 @@ From Exercise detail, Exercise progress and Profile. App bar: back, "Personal re
 Back, session name, ⋮ (delete workout). Meta (date/time, duration, sets). Workout note card (edit). Per exercise: thumbnail 40, name, ⋮ (see progress, remove; no exercise note since v1.0.6); set lines (number, value, PR chip, edit pencil → edit/delete set). Edits recompute PRs and charts.
 
 ### Profile (tab 4) · `screens-profile.html`
-Title + gear (→ Settings). Bodyweight card (radius 28: "BODYWEIGHT · TODAY", value 32 sp, change vs last week, sparkline, filled + button → log entry; tap card → Bodyweight). Stat tiles (workouts, time, sets, streak · best, this month vs last for workouts and time). "Latest PRs" (v1.0.1): the 5 most recent personal records: 40 trophy circle (`trophy` fill), exercise name, date, value right → that exercise's Personal records (`v101_profile_latest-prs_*`). None: "Your personal records appear here. Add one from an exercise."
+Title + gear (→ Settings). Bodyweight card (radius 28: "BODYWEIGHT · TODAY", value 32 sp, change vs last week, sparkline, filled + button → log entry; tap card → Bodyweight). Stat tiles (workouts, time, sets, streak · best, this month vs last for workouts and time). "Latest PRs" (v1.0.1): the 5 most recent personal records: 40 trophy circle (`trophy` fill), exercise name, date, value right → that exercise's Personal records (`profile_latest-prs_*`). None: "Your personal records appear here. Add one from an exercise."
 
 ### Bodyweight
 Back, "Bodyweight". Value 40 sp + change over 30 days (neutral colour). Trend chart (single `primary` line, last point dot, range row). Entries: value, date (+ note), change from previous, ⋮ (edit / delete). Extended FAB "Log weight" (dialog: date/time, kg, note).
 
 ### Settings, Load units, Muscles, Equipment, Movements
 - **Settings**: Appearance (Theme segmented System / Light / Dark) · Library (Load units with count + list, Muscles with count, Equipment (`fitness_center`) with count, Movements (`category`, "Group exercises in the catalogue") with count) · Workout (Default rest, Timer sound, Timer vibration, Keep screen on) · Streak (Weekly target − n +) · Reminders (v1.0.4, below) · About (Version).
-- **Reminders** (v1.0.4, `screens/v104_settings_*`): section label "Reminders" after Streak. Two switch tiles, both off by default:
+- **Reminders** (v1.0.4, `screens/settings_reminders_*`): section label "Reminders" after Streak. Two switch tiles, both off by default:
   - **Training reminder** (`notifications`). Subtitle "Off", or when on the days and time: "Mon, Wed, Fri · 18:00" ("Every day · 18:00" with all 7). When on, below it: the weekday picker (default Mon, Wed, Fri) and a "Time" tile (`schedule`, trailing "18:00 ›") → Material time picker, 24-hour.
   - **Weigh-in reminder** (`monitor_weight`). Subtitle "Off", or "After 14 days · 08:00". When on, below it: "Remind me after" (`event_repeat`, subtitle "Days without a weigh-in", trailing "14 days ›") → number dialog "Days without a weigh-in" (− / +, 1–60, presets 7 / 14 / 30, Cancel / OK), and a "Time" tile (default 08:00) → time picker.
   - Turning a switch on asks for the notification permission first. **Refused**: the switch stays off and a dialog explains (no icon): title "Notifications are off", body "Reminders need notifications. Allow them for My Bodybuilding Program in Android settings (Apps › My Bodybuilding Program › Notifications), then turn the reminder on again.", filled "OK".
@@ -183,11 +182,73 @@ Back, "Bodyweight". Value 40 sp + change over 30 days (neutral colour). Trend ch
 4. Profile → Settings → Load units (and Muscles, Bodyweight).
 5. Program → Exercises → Exercise detail → Edit / Progress.
 
+Figma's **Screens & Prototype** page (since 2026-12-17) links the app screenshots of § 6 with transparent hotspots (*On click → Navigate*, dissolve 200 ms) and four flow starting points per theme: Today → Preview → Player → Summary → Today; Progress → Exercise progress; Profile → Settings → Load units; Catalogue → Exercise detail → Personal records. The hotspot rectangles are in [`figma_prototype.json`](figma_prototype.json) and the node ids in [`figma.md`](figma.md).
+
 ## 5. Maintaining the previews
 
 ```
 node design/preview/tools/build_tokens.mjs                      # tokens.json → tokens.css + tokens.js
-VW=3200 node design/preview/tools/shoot.mjs screens-today.html ../screens '[data-shot]' 2
+VW=3200 node design/preview/tools/shoot.mjs screens-today.html ../../build/preview-shots '[data-shot]' 2
 node design/preview/tools/build_proto.mjs                       # hotspots → proto.js
 ```
-`shoot.mjs` uses the preinstalled Playwright. Shared styles: `preview/app.css`. The light/dark copies of each sheet come from one `<template>` (`review.js`).
+`shoot.mjs` uses the preinstalled Playwright. Don't write its output to `screens/` any more: since v1.0.6 that folder holds the app screenshots (§ 6), apart from the design-session sheets. Shared styles: `preview/app.css`. The light/dark copies of each sheet come from one `<template>` (`review.js`).
+
+## 6. Screenshots of the current app
+
+Rendered from the real app (v1.0.6) by `flutter test tool/screenshots/current_test.dart` (412 × 915 dp at 2×, real fonts, demo data from `test/helpers/demo_data.dart` and `workout_data.dart`; alternating exercise images show their **start** image). The suite writes to `build/screenshots/current/`; copy the PNGs here to refresh. Each state exists as `<screen>_<state>_light.png` and `_dark.png`: **51 states, 102 files**. The same images, in the same order, are on Figma's Screens & Prototype page.
+
+| Tab | File stem (`screens/<stem>_light.png` / `_dark.png`) | What it shows |
+|---|---|---|
+| Today & workout | `today_normal` | Today · normal |
+|  | `today_pick-session` | Today · pick another session |
+|  | `today_in-progress` | Today · workout in progress |
+|  | `today_after-workout` | Today · after the workout |
+|  | `today_empty` | Today · empty (first launch) |
+|  | `preview_default` | Session preview |
+|  | `player_reps` | Player · reps |
+|  | `player_match-load` | Player · match load (Use 42.5 kg) |
+|  | `player_new-best` | Player · new best |
+|  | `player_resting` | Player · resting |
+|  | `player_up-next` | Player · resting, Up next sheet |
+|  | `player_timed-ready` | Player · timed, ready |
+|  | `player_timed` | Player · timed, holding |
+|  | `player_paused` | Player · paused |
+|  | `workout-list_default` | Workout list |
+|  | `workout-list_menu` | Workout list · exercise menu |
+|  | `workout-list_swap` | Workout list · swap picker |
+|  | `summary_update-prompt` | Summary · Update the program? |
+|  | `summary_default` | Summary |
+| Program | `program_default` | Program |
+|  | `program_empty` | Program · empty |
+|  | `session-editor_default` | Session editor |
+|  | `session-editor_empty` | Session editor · empty |
+|  | `exercise-picker_default` | Exercise picker |
+|  | `catalogue_default` | Catalogue · grouped by movement |
+|  | `catalogue_filtered` | Catalogue · filters (Chest + Dumbbell) |
+|  | `catalogue_no-match` | Catalogue · no match |
+|  | `exercise-detail_default` | Exercise detail (start image) |
+|  | `exercise-edit_default` | Exercise edit |
+|  | `personal-records_default` | Personal records |
+|  | `personal-records_add` | Personal records · Add PR |
+|  | `personal-records_empty` | Personal records · empty |
+| Progress | `progress_calendar` | Progress · Calendar |
+|  | `progress_exercises` | Progress · Exercises |
+|  | `progress_history` | Progress · History |
+|  | `progress_empty` | Progress · empty |
+|  | `exercise-progress_default` | Exercise progress |
+|  | `exercise-progress_two-units` | Exercise progress · two units |
+|  | `workout-detail_default` | Workout detail |
+| Profile & settings | `profile_default` | Profile |
+|  | `profile_latest-prs` | Profile · latest PRs |
+|  | `profile_empty` | Profile · empty |
+|  | `bodyweight_default` | Bodyweight |
+|  | `bodyweight_empty` | Bodyweight · empty |
+|  | `settings_default` | Settings |
+|  | `settings_reminders` | Settings · Reminders on |
+|  | `load-units_default` | Load units |
+|  | `load-units_editor` | Load units · unit editor |
+|  | `muscles_default` | Muscles |
+|  | `equipment_default` | Equipment |
+|  | `movements_default` | Movements |
+
+Not rendered from the app: `foundations.png`, `components_1..4.png` (design-session sheets, v1.0 labels) and `settings_cloud-signed-in/out_*` (cloud backup, v2 design, not in the app).
