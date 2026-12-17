@@ -89,7 +89,7 @@ assets/
 
 ## Milestones
 
-Details and status are in the Notion **Development** database.
+Details and status are in the Notion **Development** database. Version numbers follow **semantic versioning** (Notion > Technical > Decisions > "Version numbers"): a fix or small change bumps PATCH, a new feature bumps MINOR, deployment bumps MAJOR. The Development database's Version column is text ("1.0.6"). The pubspec build number (`+N`) always increases, also when a release is rebuilt.
 
 | Version | Milestone | Done when |
 |---|---|---|
@@ -103,8 +103,9 @@ Details and status are in the Notion **Development** database.
 | 1.0.x | Fixes and small changes | 1.0.1 fixes, 1.0.2 icon, 1.0.4 Reminders (training + weigh-in, Settings › Reminders); the line stays open |
 | 1.0.5 | Catalogue review | Every pre-filled exercise reviewed with the owner; seed version 2 (permanent keys, equipment, movements, start/end images) imported |
 | 1.0.6 | Workout fixes | Tap a value to type it, "Use 42.5 kg" match load, setup note editable in the player (per-exercise workout notes removed from the UI), "Up next" sheet during rest |
-| 1.0.7 | Export / import (next) | Backup of all data and own images to one file I keep (Notion > Features > Export / import) |
-| 1.1+ | Later | Progress photos (local) → supersets, media controls |
+| 1.1.0 | Export / import (next) | Backup of all data and own images to one file I keep (Notion > Features > Export / import) |
+| 1.2.0 | Progress photos | Local progress photos (pose tags, private, linked bodyweight) |
+| 1.x | Later | Supersets, media controls (each a MINOR); fixes and small changes as PATCH releases |
 | 2.x | Deployment (later or never) | Cloud sync (2.1), languages (2.2), compliance, store |
 
 ## Session workflow
