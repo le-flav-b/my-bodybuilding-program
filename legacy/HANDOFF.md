@@ -130,6 +130,8 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
 
 **Figma (Starter plan):** the MCP call limit was reached during the write, and `use_figma` counts against it too, not only read tools. Done: 3 pages, variables (`light/*` + `dark/*` groups because Starter allows only 1 mode), text styles, core components, 64 screen frames with prototype links and flows. **Not done:** the screen/sheet images are uploaded but not attached to their frames. `design/figma.md` lists node IDs and image hashes for a 2-call fix when quota returns. Not blocking: nobody reads Figma for the app.
 
+**Figma refresh (2026-12-17):** the Figma file now mirrors the current app (v1.0.6) from real screenshots: `Screens & Prototype` has 104 frames (52 states × light/dark, image fills checked) with 216 hotspots and 8 flow starts; `Foundations & Components` has the variables and text styles of `tokens.json` (imageWell removed) and the 5 design-session sheets now show their images. Details, node ids and the calls used: `design/figma.md`; hotspots: `design/figma_prototype.json`. Still viewing only.
+
 **Environment:** this session moved to the `my-bodybuilding-program` cloud environment and `mcp.figma.com` was added to its allowed hosts (needed for Figma image upload).
 
 ## Status
@@ -152,6 +154,7 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
 - [x] v1.0.4 Reminders (training + weigh-in) and the Program empty-state icon (`repeat`)
 - [x] Catalogue review (v1.0.5): seed v2, equipment + movements, two images per exercise
 - [x] v1.0.6 workout fixes (tap to type, match load, setup note in the player, Up next sheet)
+- [x] Figma refresh (v1.0.6): `design/screens/` = real app screenshots, Figma mirror updated
 - [ ] Export / import backup (v1.1.0) ← *next*
 - [ ] Later items (v1.2.0 Progress photos, then supersets, media controls)
 - [ ] v2 Deployment (later or never: cloud sync, languages, compliance, store)
@@ -254,7 +257,7 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
 - Android: `compileSdk 37` (androidx.core needs it), target = Flutter default (36), `minSdk 26`, core library desugaring on (needed by `flutter_local_notifications`). Application id `com.leflavb.mybodybuildingprogram`: never change it.
 - In the Claude cloud environment, Gradle needs two init scripts in `~/.gradle/init.d/`: the environment's own `maven-mirror.gradle`, plus `tools/env/gradle-plugin-mirror.gradle` from this repo (copy it there). Without the second one the Flutter Gradle plugin fails to resolve Kotlin artifacts. The Android platform/build-tools/NDK/CMake are downloaded by the first Gradle build.
 
-**Design checks:** `flutter test tool/screenshots` renders real screens (412 × 915 dp @2x, real fonts) to `build/screenshots/`; compare with `design/screens/*.png`. `tool/screenshots/harness.dart` has the helpers; add one `*_test.dart` per milestone.
+**Design checks:** `flutter test tool/screenshots` renders real screens (412 × 915 dp @2x, real fonts) to `build/screenshots/`. `tool/screenshots/harness.dart` has the helpers (`capture` also brings alternating exercise images back to their start image); add one `*_test.dart` per milestone. **`tool/screenshots/current_test.dart` renders every current screen and state** (52 × light/dark) to `build/screenshots/current/`: after a UI change, update it, run it, check the PNGs and copy them to `design/screens/` (list in `design/README.md` § 6). `design/screens/` holds these app screenshots (plus the design-session sheets and the v2 cloud designs); the older `v101_*`, `v104_*`, `v106_*` renders and the HTML-preview screenshots were replaced on 2026-12-17. To refresh Figma, follow `design/figma.md` › Next refresh.
 
 **Release signing:**
 - The release keystore (`mbp-release.jks`, alias `mbp-release`) was generated in the M0 session and **given to the owner**; it is not in the repo and never will be. SHA-256 of the certificate: `34:A1:93:EC:C4:C9:C9:55:4C:71:8C:EE:44:67:DB:92:B3:0B:D3:39:C5:49:A8:61:0A:AF:7A:07:59:20:64:D7`. **Never generate a new key**: an APK signed with another key cannot update the installed app.

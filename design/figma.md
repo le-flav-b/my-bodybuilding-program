@@ -2,90 +2,100 @@
 
 File: [My Bodybuilding Program](https://www.figma.com/design/ut2qBne1bdpEzGoDeNldNK/My-Bodybuilding-Program) (Starter plan). **Viewing only: app sessions read `design/`, never Figma.**
 
-## What was written (design session, 2026-11-15)
+Last refresh: **2026-12-17** (Figma refresh session, app v1.0.6). The Figma file now shows the current app from real screenshots.
 
-| Page | Content | State |
+| Page | Link | Content |
 |---|---|---|
-| `Archive (legacy FR)` (0:1) | Old design, renamed only | untouched |
-| `Foundations & Components` (1726:2) | Variable collection **Color** (72 vars: `light/*` and `dark/*` groups, because Starter allows 1 mode per collection), **Spacing** (8), **Radius** (6); 15 text styles `MBP/*`; native components bound to the variables: Button (4 styles × Default/Big), Filter chip (Off/On), PR chip, Streak chip, Badge · Next, Nav bar, Stat tile, Session card; "Components · Dark (instances)" showcase rebound to `dark/*` | done |
-| | 5 frames `Sheet · …` sized for `screens/foundations.png` and `components_1..4.png` | **image fill missing** |
-| `Screens & Prototype` (1726:3) | 64 frames 412×915 (`<screen> / light|dark`), 5 rows per theme, captions; 178 transparent hotspots with *On click → Navigate (dissolve 200 ms)* reactions (self-links skipped); flow starting points: Main flow (light), Main flow (dark), Progress → Exercise progress, Profile → Settings → Load units, First launch | **image fills missing** (frames show a plain background) |
+| `Archive (legacy FR)` (0:1) | [open](https://www.figma.com/design/ut2qBne1bdpEzGoDeNldNK/My-Bodybuilding-Program?node-id=0-1) | Old design, untouched |
+| `Foundations & Components` (1726:2) | [open](https://www.figma.com/design/ut2qBne1bdpEzGoDeNldNK/My-Bodybuilding-Program?node-id=1726-2) | Variables and text styles equal to `tokens.json`; components from the design session (unchanged); the 5 design-session sheets, now with their images |
+| `Screens & Prototype` (1726:3) | [open](https://www.figma.com/design/ut2qBne1bdpEzGoDeNldNK/My-Bodybuilding-Program?node-id=1726-3) | 104 frames (52 states × light/dark) with the app screenshots, captions, prototype hotspots and 8 flow starting points |
 
-## What is left (needs a few `use_figma` calls, i.e. MCP quota)
+## Foundations & Components (1726:2)
 
-The Starter plan's MCP call limit was reached right after the PNGs were uploaded with `upload_assets`. The upload API answered 200 for all 69 files, but the images were not attached to their target frames. Next time quota is available:
+- Variable collections (Starter allows 1 mode per collection, so colours keep the `light/*` and `dark/*` groups): **Color** 70 variables (35 per theme, every value overwritten from `tokens.json`; `light/imageWell` and `dark/imageWell` deleted, as in v1.0.5; no node was bound to them), **Spacing** 8, **Radius** 6.
+- Text styles `MBP/*` (15): size, line height, letter spacing and weight set from `tokens.json` `type.*` (Inter; `MBP/logo` Kameron Bold). The older `AppName`, `PageName`, `Default`, `Details` styles belong to the archive and were left alone.
+- Components (`Components · Light` 1730:106, `Components · Dark (instances)` 1730:167): unchanged; no token change required it.
+- Sheets 1730:221 (`foundations.png`), 1730:222–1730:225 (`components_1..4.png`): image fills attached (they were missing since the design session). They show the v1.0 design; the header 1730:220 says so.
 
-1. Try setting each frame's fill to `{ type: 'IMAGE', imageHash, scaleMode: 'FILL' }` with the hashes below (the hash is the SHA-1 of the PNG; the blobs were uploaded). If Figma does not know the hash, re-run `upload_assets` with `nodeIds` (needs `mcp.figma.com` in the environment's allowed hosts, now added to the `my-bodybuilding-program` environment) and check the fill afterwards.
-2. That is all: structure, variables, components and prototype links are in place.
+## Screens & Prototype (1726:3)
 
-| Node | PNG (`design/screens/`) | SHA-1 / imageHash |
-|---|---|---|
-| `1730:228` | `today_normal_light.png` | `c278d9e81304ed9430ad031ad430aa0f487582eb` |
-| `1730:230` | `today_after-workout_light.png` | `7a7e47c7b08e7f57cb697c84c9edfbdb9aee5ccd` |
-| `1730:232` | `today_in-progress_light.png` | `47e39aeda40e058d6a71dd028fd8f7e5714ee783` |
-| `1730:234` | `today_empty_light.png` | `0310d16c1217eba77bc9d5e5c626261c6c69a535` |
-| `1730:236` | `today_pick-session_light.png` | `959d0e7d246b94aa5fe3cc31f5d90aa70765293f` |
-| `1730:239` | `preview_default_light.png` | `2e810fbc640fd9b9246914cbe3b27bfebef17f4d` |
-| `1730:241` | `player_reps_light.png` | `1af2a861481689a022e02ccf0eb299fc4b15859e` |
-| `1730:243` | `player_resting_light.png` | `93bc8fbf41bb48f83aa64e8c0af89025c17cbcd2` |
-| `1730:245` | `player_timed_light.png` | `040f2b95c1d25b92256220db813edabc844f0ea2` |
-| `1730:247` | `player_trophy_light.png` | `ac1b6de7c4ffe066a4e0aa6e6c2e8c6bfec57a6c` |
-| `1730:249` | `player_paused_light.png` | `71562d03e154228212cbc1720470c72b1c1d9c2d` |
-| `1730:251` | `workout-list_default_light.png` | `3b7026ffeda14d61df351859111fe660df92c304` |
-| `1730:253` | `workout-list_swap_light.png` | `d60bfaf7ac8f5d4dd0064ccb968142f3af8f392b` |
-| `1730:255` | `summary_update-prompt_light.png` | `efcefb7fded7e27ce0ffd7ad69b43d872a5284e9` |
-| `1730:257` | `summary_default_light.png` | `da8671d4e346d3e7362926a02959cf5f58819d20` |
-| `1730:260` | `program_default_light.png` | `b67741898016ff13c2491c732b95efbbded2a42e` |
-| `1730:262` | `session-editor_default_light.png` | `e1c384a8c80a040ae02d1fd18d926726a16f435d` |
-| `1730:264` | `catalogue_default_light.png` | `d6bbad42e812a2b039b20ef36ac530d46e01f152` |
-| `1730:266` | `exercise-detail_default_light.png` | `360a056c3414f33af297890b26b57ec9b9a257e3` |
-| `1730:268` | `exercise-edit_default_light.png` | `64b694458732b2246de3164602d8b6e8c2181ce7` |
-| `1730:271` | `progress_calendar_light.png` | `df6ff2cf4168a21a396dd6906a49be544f09be87` |
-| `1730:273` | `progress_exercises_light.png` | `e1c1e18d48ad2fe319c64103cfbf7f43898efb63` |
-| `1730:275` | `progress_history_light.png` | `fcd7f5c844bc24e5245d58cbbe9966c6aabfbf01` |
-| `1730:277` | `exercise-progress_default_light.png` | `dd2c99c87535ba00a1959051f80997e96bad7585` |
-| `1730:279` | `workout-detail_default_light.png` | `32c15baab8055444427f1d8883a4c4a428af3948` |
-| `1730:282` | `profile_default_light.png` | `1f4b34a172f01dc15d8691c7eae2d65bdee73e9e` |
-| `1730:284` | `bodyweight_default_light.png` | `e61aa2fb5340515cacc4ee20fb9485f27ab94f3f` |
-| `1730:286` | `settings_default_light.png` | `0c87a10e0fc868b294cf2114954b67f8518d6b3c` |
-| `1730:288` | `load-units_default_light.png` | `74a403790ad20e473e79c1732694d6774af5a346` |
-| `1730:290` | `muscles_default_light.png` | `5c29fbfacfea01de8a8ad0a8ca613a0d57d88e63` |
-| `1730:292` | `settings_cloud-signed-out_light.png` | `e086df1ab0143daecdc65604ce99ed0ba34da18b` |
-| `1730:294` | `settings_cloud-signed-in_light.png` | `07f2ad7ae9cf1230b163e672a8dc91b02d9e7a8f` |
-| `1730:298` | `today_normal_dark.png` | `d902080745df8046515550fc8bdd00075a34ab5f` |
-| `1730:300` | `today_after-workout_dark.png` | `1e718c0d0a0d16877e6a9502b6898430d87cf294` |
-| `1730:302` | `today_in-progress_dark.png` | `b3fd14271e22c6308e86722f83ed302375e3c31f` |
-| `1730:304` | `today_empty_dark.png` | `abfbf686f7b88eed74f7ec44bc676f3ceecebba5` |
-| `1730:306` | `today_pick-session_dark.png` | `bed1b416b6c73f5f066bfddd180a4635a4eab992` |
-| `1730:309` | `preview_default_dark.png` | `ab919a73568853672738591e56f6418904e95b3b` |
-| `1730:311` | `player_reps_dark.png` | `c48f55877d3497864d6693feec509efd8ce9aec9` |
-| `1730:313` | `player_resting_dark.png` | `a0275e3295cb5185586ead9c8a267557568f927c` |
-| `1730:315` | `player_timed_dark.png` | `974ef2da23f744bdd46fba61ff96efca974df6f6` |
-| `1730:317` | `player_trophy_dark.png` | `3d60db3e9e5091e49ac3b1b25f10bd595c8a713f` |
-| `1730:319` | `player_paused_dark.png` | `f76917b72138197b025571f3f5624595b884bd16` |
-| `1730:321` | `workout-list_default_dark.png` | `c6e6cc8a48e83dd7d4d7639faf5eff0711a535f5` |
-| `1730:323` | `workout-list_swap_dark.png` | `250534b233aa2892d4ca668d026798185c550c8a` |
-| `1730:325` | `summary_update-prompt_dark.png` | `bec9730898c74b8f3422d237283f1a7ec5550d14` |
-| `1730:327` | `summary_default_dark.png` | `0ff66fcb626d10aac529955e5008278bd2b96c68` |
-| `1730:330` | `program_default_dark.png` | `cf7b93adaa47afaae5591bc1a29b3fb283e6da2e` |
-| `1730:332` | `session-editor_default_dark.png` | `379139e68e8ada921782c831788cd4e8d6ea6ffa` |
-| `1730:334` | `catalogue_default_dark.png` | `4d75943aac1e9e65589ea3f630ea21d4426e3d59` |
-| `1730:336` | `exercise-detail_default_dark.png` | `325a7c3f6a57752590a96e7c14f7fe3b6947f831` |
-| `1730:338` | `exercise-edit_default_dark.png` | `d925f76ec9686772da99db3e003fc77766836595` |
-| `1730:341` | `progress_calendar_dark.png` | `21fb930d862f51c13c553f9036283ddd766bd653` |
-| `1730:343` | `progress_exercises_dark.png` | `57650643b5bf8513fdedc48c7a74bf0862b179aa` |
-| `1730:345` | `progress_history_dark.png` | `69b58e889b853a3325ad93cbfb421657d0754bf6` |
-| `1730:347` | `exercise-progress_default_dark.png` | `10d3fe3896c26a863e17366f303f37c19bf96261` |
-| `1730:349` | `workout-detail_default_dark.png` | `3192c218fa82284fcb9fa53b0f8499f73d6504b3` |
-| `1730:352` | `profile_default_dark.png` | `96d92ab507e3b8f6ea6805deb625a621f9c652a1` |
-| `1730:354` | `bodyweight_default_dark.png` | `863fff7f99abcd090a59c211ad3f8101a4b21ae8` |
-| `1730:356` | `settings_default_dark.png` | `ac77d7b9b45afe2a0d70c47a2f5c0e34525b70b3` |
-| `1730:358` | `load-units_default_dark.png` | `d66a922e02efd7fd20841b00197711f2051d55b4` |
-| `1730:360` | `muscles_default_dark.png` | `252c6c99f85607187d8f0848f34561aeee56bc42` |
-| `1730:362` | `settings_cloud-signed-out_dark.png` | `2c1c7cc2907b0f476fb7947fa57cc8b76d26ee3a` |
-| `1730:364` | `settings_cloud-signed-in_dark.png` | `bbaf61dacdaeefe2e9b6de671ff1c723bf3da04e` |
-| `1730:221` | `foundations.png` | `f288c1bab8d2b2c025824fb31d7fdc2af4c88195` |
-| `1730:222` | `components_1.png` | `85732d00b976634563825e36007991f3acd59893` |
-| `1730:223` | `components_2.png` | `e1c72be38c25d90b341692f43071f2c2ab1c8032` |
-| `1730:224` | `components_3.png` | `196991107aac571032e21c13b6c0a82dbc0dad51` |
-| `1730:225` | `components_4.png` | `fc76c36271af656d22745413540f221882bcd033` |
+Layout: a **light** block, then a **dark** block below it. Each block has one row per tab (Today & workout, Program, Progress, Profile & settings), frames 412 × 915 every 476 px, a caption above each frame. Frame name `<stem> / <theme>`; the fill is the PNG `design/screens/<stem>_<theme>.png` (uploaded with `upload_assets` straight onto the frame, scale mode Fill). Checked with `use_figma`: 104/104 frames have an image fill.
+
+Prototype: 216 transparent hotspot rectangles (`hotspot → <stem>`, no fill) inside the frames, each *On click → Navigate*, dissolve 200 ms, ease out; light frames link to light frames, dark to dark. Flow starting points (light and dark each):
+
+- **Today → Preview → Player → Summary → Today** starts on `today_normal` (1745:6 light, 1745:114 dark)
+- **Progress → Exercise progress** starts on `progress_calendar` (1745:72 light, 1745:180 dark)
+- **Profile → Settings → Load units** starts on `profile_default` (1745:87 light, 1745:195 dark)
+- **Catalogue → Exercise detail → Personal records** starts on `catalogue_default` (1745:55 light, 1745:163 dark)
+
+Main links: Today Start → Preview → Start workout → Player (Done → New best → Nice! → Resting → NEXT card → Up next sheet; pause → Paused → Resume; list icon → Workout list) → ⋮ → menu → Swap picker; Finish workout → Update the program? → Summary → Done → Today after the workout. Progress tabs + Exercises row → Exercise progress; History row → Workout detail. Profile gear → Settings → Load units / Muscles / Equipment / Movements; Load units edit → unit editor. Program Exercises card → Catalogue → bench press row → Exercise detail → PR card → Personal records → Add PR. Bottom nav hotspots on the tab screens; back arrows return. Every rectangle (x, y, w, h in the 412 × 915 frame) and destination is in [`figma_prototype.json`](figma_prototype.json), with the frame order and captions.
+
+| Stem | Caption | Light | Dark |
+|---|---|---|---|
+| **Today & workout** | | | |
+| `today_normal` | Today · normal | 1745:6 | 1745:114 |
+| `today_pick-session` | Today · pick another session | 1745:8 | 1745:116 |
+| `today_in-progress` | Today · workout in progress | 1745:10 | 1745:118 |
+| `today_after-workout` | Today · after the workout | 1745:12 | 1745:120 |
+| `today_empty` | Today · empty (first launch) | 1745:14 | 1745:122 |
+| `preview_default` | Session preview | 1745:16 | 1745:124 |
+| `player_reps` | Player · reps | 1745:18 | 1745:126 |
+| `player_match-load` | Player · match load (Use 42.5 kg) | 1745:20 | 1745:128 |
+| `player_match-load-inline` | Player · match load on the Target line | 1747:2 | 1747:4 |
+| `player_new-best` | Player · new best | 1745:22 | 1745:130 |
+| `player_resting` | Player · resting | 1745:24 | 1745:132 |
+| `player_up-next` | Player · resting, Up next sheet | 1745:26 | 1745:134 |
+| `player_timed-ready` | Player · timed, ready | 1745:28 | 1745:136 |
+| `player_timed` | Player · timed, holding | 1745:30 | 1745:138 |
+| `player_paused` | Player · paused | 1745:32 | 1745:140 |
+| `workout-list_default` | Workout list | 1745:34 | 1745:142 |
+| `workout-list_menu` | Workout list · exercise menu | 1745:36 | 1745:144 |
+| `workout-list_swap` | Workout list · swap picker | 1745:38 | 1745:146 |
+| `summary_update-prompt` | Summary · Update the program? | 1745:40 | 1745:148 |
+| `summary_default` | Summary | 1745:42 | 1745:150 |
+| **Program** | | | |
+| `program_default` | Program | 1745:45 | 1745:153 |
+| `program_empty` | Program · empty | 1745:47 | 1745:155 |
+| `session-editor_default` | Session editor | 1745:49 | 1745:157 |
+| `session-editor_empty` | Session editor · empty | 1745:51 | 1745:159 |
+| `exercise-picker_default` | Exercise picker | 1745:53 | 1745:161 |
+| `catalogue_default` | Catalogue · grouped by movement | 1745:55 | 1745:163 |
+| `catalogue_filtered` | Catalogue · filters (Chest + Dumbbell) | 1745:57 | 1745:165 |
+| `catalogue_no-match` | Catalogue · no match | 1745:59 | 1745:167 |
+| `exercise-detail_default` | Exercise detail (start image) | 1745:61 | 1745:169 |
+| `exercise-edit_default` | Exercise edit | 1745:63 | 1745:171 |
+| `personal-records_default` | Personal records | 1745:65 | 1745:173 |
+| `personal-records_add` | Personal records · Add PR | 1745:67 | 1745:175 |
+| `personal-records_empty` | Personal records · empty | 1745:69 | 1745:177 |
+| **Progress** | | | |
+| `progress_calendar` | Progress · Calendar | 1745:72 | 1745:180 |
+| `progress_exercises` | Progress · Exercises | 1745:74 | 1745:182 |
+| `progress_history` | Progress · History | 1745:76 | 1745:184 |
+| `progress_empty` | Progress · empty | 1745:78 | 1745:186 |
+| `exercise-progress_default` | Exercise progress | 1745:80 | 1745:188 |
+| `exercise-progress_two-units` | Exercise progress · two units | 1745:82 | 1745:190 |
+| `workout-detail_default` | Workout detail | 1745:84 | 1745:192 |
+| **Profile & settings** | | | |
+| `profile_default` | Profile | 1745:87 | 1745:195 |
+| `profile_latest-prs` | Profile · latest PRs | 1745:89 | 1745:197 |
+| `profile_empty` | Profile · empty | 1745:91 | 1745:199 |
+| `bodyweight_default` | Bodyweight | 1745:93 | 1745:201 |
+| `bodyweight_empty` | Bodyweight · empty | 1745:95 | 1745:203 |
+| `settings_default` | Settings | 1745:97 | 1745:205 |
+| `settings_reminders` | Settings · Reminders on | 1745:99 | 1745:207 |
+| `load-units_default` | Load units | 1745:101 | 1745:209 |
+| `load-units_editor` | Load units · unit editor | 1745:103 | 1745:211 |
+| `muscles_default` | Muscles | 1745:105 | 1745:213 |
+| `equipment_default` | Equipment | 1745:107 | 1745:215 |
+| `movements_default` | Movements | 1745:109 | 1745:217 |
+
+## Figma calls used (2026-12-17)
+
+- **Read calls: 3** (the session budget): 1 `get_metadata` (page list, confirmed the 3 pages and their ids), 2 `get_screenshot` (one per working page). The two screenshots are hosted on `www.figma.com`, which this cloud environment does not allow, so they could not be downloaded; the visual check was done with `use_figma` (`node.screenshot()` of a light and a dark frame) and the structural check with `use_figma` (fills, sizes, hotspots, flows).
+- Write calls: 1 `create_session`, 9 `use_figma` (2 inventories, the Screens page rebuild, the Foundations update, 3 checks, 1 inline render, 1 insert of the match-load-inline frames after `main` changed the player), 3 `upload_assets` (60 + 47 images, then 8 re-renders after that change; all placed on their target nodes; one upload was retried once after a proxy reset).
+
+## Next refresh
+
+1. `flutter test tool/screenshots/current_test.dart`, check the PNGs in `build/screenshots/current/`, copy them to `design/screens/`.
+2. Figma: call `upload_assets` with `nodeIds` = the frame ids above (same order as the PNG list) to replace the fills in place; hotspots and flows stay. New screens need new frames (copy the layout above) and hotspots.
+3. Tokens: overwrite the variable values from `tokens.json` with one `use_figma` call on page 1726:2.

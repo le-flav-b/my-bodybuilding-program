@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_bodybuilding_program/app/theme/app_tokens.dart';
+import 'package:my_bodybuilding_program/app/widgets/alternating_exercise_images.dart';
 
 /// Where the rendered screens go (git-ignored).
 const String screenshotDir = 'build/screenshots';
@@ -59,9 +60,29 @@ Future<void> precacheImages(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Writes what is on screen to `build/screenshots/<name>.png`.
+/// Brings every alternating exercise image on screen back to its start
+/// image, so renders don't depend on the timing of the alternation.
+Future<void> showStartImages(WidgetTester tester) async {
+  bool showingEnd() => find
+      .descendant(
+        of: find.byType(AlternatingExerciseImages),
+        matching: find.byKey(const ValueKey(1)),
+      )
+      .evaluate()
+      .map((e) => e.widget)
+      .whereType<AnimatedOpacity>()
+      .any((w) => w.opacity > 0.5);
+  for (var i = 0; i < 3 && showingEnd(); i++) {
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Writes what is on screen to `build/screenshots/<name>.png` (alternating
+/// exercise images show their start image).
 Future<void> capture(WidgetTester tester, String name) async {
   await precacheImages(tester);
+  await showStartImages(tester);
   final view = tester.binding.renderViews.first;
   // The root layer of the render view holds the whole frame.
   // ignore: invalid_use_of_protected_member
