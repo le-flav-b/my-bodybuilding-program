@@ -433,8 +433,11 @@ abstract final class Strings {
   static String exerciseOf(int n, int of) => 'Exercise $n / $of';
   static const String formCues = 'Form cues';
   static const String note = 'Note';
-  static const String exerciseNote = 'Note for this exercise';
-  static const String exerciseNoteHint = 'How it felt, what to change…';
+  static const String setupNote = 'Setup note';
+  static const String addSetupNote = 'Add setup note';
+  static String useLoad(String load) => 'Use $load';
+  static const String upNext = 'Up next';
+  static const String plannedSets = 'Planned sets';
   static const String changeUnit = 'Change unit';
   static String target(String value) => 'Target $value';
   static String lastShort(String value) => 'last $value';

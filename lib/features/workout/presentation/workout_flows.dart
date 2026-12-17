@@ -404,6 +404,17 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
                                 ? () => setState(() => _reps--)
                                 : null,
                             onPlus: () => setState(() => _reps++),
+                            onEdit: () async {
+                              final picked = await showGoalDialog(
+                                context,
+                                title: Strings.reps,
+                                initial: _reps,
+                                step: 1,
+                              );
+                              if (picked?.value case final v?) {
+                                setState(() => _reps = v);
+                              }
+                            },
                           )
                         : ValueStepper(
                             label: Strings.time,
@@ -417,6 +428,18 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
                                   )
                                 : null,
                             onPlus: () => setState(() => _seconds += 5),
+                            onEdit: () async {
+                              final picked = await showGoalDialog(
+                                context,
+                                title: Strings.time,
+                                initial: _seconds,
+                                step: 5,
+                                asClock: true,
+                              );
+                              if (picked?.value case final v?) {
+                                setState(() => _seconds = v);
+                              }
+                            },
                           ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -476,7 +499,7 @@ class _EditSetSheetState extends ConsumerState<_EditSetSheet> {
 }
 
 /// The load stepper: − / + by the unit's step, "Body" for no load, a
-/// negative value for assisted. Long-press to type.
+/// negative value for assisted. Tap the value to type it.
 class LoadStepper extends StatelessWidget {
   const new({
     required this.load,
@@ -513,7 +536,7 @@ class LoadStepper extends StatelessWidget {
       trailing: trailing,
       onMinus: () => _step(-1),
       onPlus: () => _step(1),
-      onLongPress: u == null
+      onEdit: u == null
           ? null
           : () async {
               final result = await showLoadDialog(

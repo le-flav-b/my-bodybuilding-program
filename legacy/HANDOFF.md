@@ -11,7 +11,7 @@ An Android app (Flutter) to plan my training, guide me through each workout, and
 1. **Specifications**: done.
 2. **Design**: done (see "Design session outcome" below).
 3. **Catalogue seed** (data task, separate): done (`assets/seed/`, `tools/seed/`).
-4. **App**: milestones M0–M6 (v1.0) done, then the 1.0.x line (v1.0.1 fixes, v1.0.2 icon, v1.0.4 reminders, v1.0.5 catalogue review); the later items next, one branch + PR each, following `CLAUDE.md`, Notion and `design/` (never Figma). See "App session: current state / next step" at the end.
+4. **App**: milestones M0–M6 (v1.0) done, then the 1.0.x line (v1.0.1 fixes, v1.0.2 icon, v1.0.4 reminders, v1.0.5 catalogue review, v1.0.6 workout fixes); the later items next, one branch + PR each, following `CLAUDE.md`, Notion and `design/` (never Figma). See "App session: current state / next step" at the end.
 
 A "master" session coordinates the work and the move from one session to the next.
 
@@ -49,7 +49,7 @@ A "master" session coordinates the work and the move from one session to the nex
   - Calendar, plus a weekly streak (≥ N workouts per week, default 3).
 - **Navigation:** 4 tabs, Today · Program · Progress · Profile. Settings opens from Profile. The exercise catalogue lives inside Program.
 - **Profile:** bodyweight log + chart, stats (totals, streaks, this month vs last) and the latest 5 PRs.
-- **Later:** reminders (v1.0.4, done), catalogue review (v1.0.5, done), export / import backup (1.0.6, next), progress photos (1.1: pose tags, private, local), then supersets and media controls. **v2 = deployment** (cloud sync 2.1, languages 2.2, compliance, store): later or never. The 1.0.x line stays open for fixes and small changes.
+- **Later:** reminders (v1.0.4, done), catalogue review (v1.0.5, done), workout fixes (v1.0.6, done), export / import backup (1.0.7, next), progress photos (1.1: pose tags, private, local), then supersets and media controls. **v2 = deployment** (cloud sync 2.1, languages 2.2, compliance, store): later or never. The 1.0.x line stays open for fixes and small changes.
 - **Dropped:** music, random session, ~~manual max load~~ (back in v1.0.1 as personal records), fixed weekly split, progression suggestions, variants, ~~equipment, movement patterns~~ (back in v1.0.5 as tags and catalogue groups), favourites/hidden, warm-up and failure flags, blocks, phases, several programs.
 
 ## Brief for the DESIGN session
@@ -151,7 +151,8 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
 - [x] v1.0.2 icon (the first icon's hand, chosen from proposals)
 - [x] v1.0.4 Reminders (training + weigh-in) and the Program empty-state icon (`repeat`)
 - [x] Catalogue review (v1.0.5): seed v2, equipment + movements, two images per exercise
-- [ ] Export / import backup (1.0.6) ← *next*
+- [x] v1.0.6 workout fixes (tap to type, match load, setup note in the player, Up next sheet)
+- [ ] Export / import backup (1.0.7) ← *next*
 - [ ] Later items (1.1 Progress photos, then supersets, media controls)
 - [ ] v2 Deployment (later or never: cloud sync, languages, compliance, store)
 
@@ -159,7 +160,7 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
 
 *Updated at the end of every milestone. A fresh session resumes from `main` plus this section.*
 
-**Done so far:** M0–M6 (v1.0.0), the v1.0.1 fixes, the v1.0.2 icon, the v1.0.4 reminders and the v1.0.5 catalogue import are released.
+**Done so far:** M0–M6 (v1.0.0), the v1.0.1 fixes, the v1.0.2 icon, the v1.0.4 reminders, the v1.0.5 catalogue import and the v1.0.6 workout fixes are released.
 - M0: 4-tab shell, theme from `design/tokens.json`, CI.
 - M1: Drift database, repositories, seed import, all domain rules with unit tests.
 - M2: catalogue (search, muscle filter, archived), exercise detail (my notes edited in place) and create/edit (photo from camera or gallery, muscles primary/secondary, Delete / Archive / Restore), exercise picker sheet (`showExercisePicker(replacing: …, initialMuscleIds: …)`), Program tab (loop, next session, drag to reorder, add session, play → preview), session editor, Settings (Appearance + Library), Load units, Muscles.
@@ -196,7 +197,15 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
   - **UI**: catalogue and picker grouped by movement (`groupByMovement`: A–Z, "Other" last), equipment chip row (any-of within a row, AND between rows), search on names, aliases and movement names (`filterExercises`). `AlternatingExerciseImages` (`app/widgets/`): 1 s per image, 300 ms crossfade, tap pauses (pause glyph), swipe switches + pauses, reduce motion → side by side, one image → still; used in Exercise detail (240) and the player (full-width 200 block, collapsible to a 96 thumbnail via `playerImagesExpandedProvider`; timed view 72). `ImageWell` and the `imageWell` token are gone: seed images sit on the surface; photos/placeholders are clipped tiles. Exercise detail shows "movement · equipment" and "Also called". Exercise edit: Start / End photo tiles (sheet Camera / Gallery / Remove; removing Start moves End up), Movement field (sheet with None / New movement… / list), Equipment chips in pick order (star = main). Settings › Library: Muscles, Equipment, Movements share `TagListScreen(kind:)` (`/settings/muscles`, `/settings/equipment`, `/settings/movements`).
   - Tests: `test/widgets/v105_catalogue_test.dart`, `test/domain/catalogue_browse_test.dart`, `test/core/db/seed_keys_test.dart`, migration v2 → v3, seed import of the shipped seed. Widget tests use the v2 keys (`DemoData`), and `test/helpers/reveal.dart` scrolls lazily built rows into view (the longer Settings and edit screens). Version `1.0.5+11`.
 
-**Next step:** **1.0.6 Export / import (backup)** (Notion > Development and Features > Export / import): with cloud sync in v2, this is the only protection of the owner's data. Then 1.1 Progress photos, supersets, media controls. The 1.0.x line stays open for fixes. Catalogue content changes go through `tools/seed/` with a new seed version (keys stay; new keys get appended to the registry). Cloud sync moved to v2 (later or never); the data layer stays sync-ready (`SyncedTable` columns, `dirty` flag, `SyncMerge`) and `design/screens/settings_cloud-*` keeps its design.
+- v1.0.6 workout fixes (from using the app; Notion Development "v1.0.6 workout fixes", version 1.06; Export / import moved to 1.07):
+  - **Tap to type**: `ValueStepper.onEdit` (was `onLongPress`) runs on tap and long-press; the player's reps/time/load and the edit-set sheet's reps/time/load all open their keypad dialog (`showGoalDialog` / `showLoadDialog`).
+  - **Match load**: pure rule `MatchLoad.suggestion` (`workout/domain/match_load.dart`): first set still to do S, set before it P done with load L in unit u, S's target load in u equal to P's original target load and ≠ L → offer L on S. `MatchLoadMemory` (keepAlive notifier in `workout_providers.dart`) remembers, while the app runs, the original target load of sets changed by the shortcut (so a straight-set series follows one tap per set) and the sets whose load I changed myself (`decline`, no offer). UI: `MatchLoadButton` ("Use 42.5 kg", `primaryContainer`) under the steppers of `CurrentSetCard`; `WorkoutController.applyMatchLoad` → `WorkoutRepository.setTarget` (this workout only). `CurrentSetCard.didUpdateWidget` now follows a target load change when the load wasn't touched.
+  - **Notes**: per-exercise workout notes are gone from the UI (player "Note" button and line, workout detail ⋮ item and line); `WorkoutRepository.setExerciseNotes` / controller method removed; the `workout_exercises.notes` column stays (no migration, old values kept, never shown). Workout note unchanged (summary, detail). `SetupNoteStrip` is tappable (edit icon) → `editSetupNoteFlow` ("Setup note" dialog → `CatalogueController.saveNote`, same data as Exercise detail); empty → "Add setup note" text button.
+  - **Up next**: `up_next_sheet.dart` (`showUpNextSheet`, `UpNextSheet`): modal bottom sheet with a compact rest pill (live countdown + Skip), images alternating (reduce motion → side by side, from `AlternatingExerciseImages`), name, muscles, form cues, setup note strip, planned sets. It listens to `activeWorkoutProvider` and closes itself when the rest ends (pops if on top, `removeRoute` if a dialog is above it). The player (`_maybeShowUpNext`) opens it once per rest (key = id of the set just logged) when `WorkoutDetail.nextSetIsOtherExercise`, not while logging or while the trophy overlay shows. The rest view has an "Up next" button for `WorkoutDetail.upNextExercise` (the next unfinished exercise after the current one).
+  - Tests: `test/domain/v106_workout_rules_test.dart` (13), `test/widgets/v106_workout_fixes_test.dart` (10), repository `setTarget`; renders `tool/screenshots/v106_test.dart` → `design/screens/v106_*`. Version `1.0.6+12`.
+  - Gotcha: in `tool/screenshots`, settle after every `tester.runAsync` database write before the next one (otherwise the run hangs), and `reveal` a button before tapping it (an off-screen tap lands on whatever is there, e.g. the next-exercise footer).
+
+**Next step:** **1.0.7 Export / import (backup)** (Notion > Development and Features > Export / import): with cloud sync in v2, this is the only protection of the owner's data. Then 1.1 Progress photos, supersets, media controls. The 1.0.x line stays open for fixes. Catalogue content changes go through `tools/seed/` with a new seed version (keys stay; new keys get appended to the registry). Cloud sync moved to v2 (later or never); the data layer stays sync-ready (`SyncedTable` columns, `dirty` flag, `SyncMerge`) and `design/screens/settings_cloud-*` keeps its design.
 
 **UI building blocks (M2):** `lib/app/widgets/`: `ExerciseImageView` / `ExerciseThumb` (seed image, user photo or muscle placeholder; `ImageWell` removed in v1.0.5), `AlternatingExerciseImages` (v1.0.5), `Overline`, `InfoLine`, `PillBadge`, `TabTitle`, `SearchField`, `AppFilterChip`, `BigButton`, `EmptyState`, dialogs (`showConfirmDialog`, `showTextPrompt`, `showAppSnackBar`), value dialogs (`showGoalDialog` for reps/seconds/rest with optional "max", `showLoadDialog`). Tonal buttons use `AppTheme.tonal(colors)` (the M3 `FilledButton.tonal` would be yellow here). App bars: back-arrow screens use the theme's title spacing (title at 56 dp); tab screens set `titleSpacing: AppSpacing.lg`. Strings are all in `lib/app/strings.dart`.
 

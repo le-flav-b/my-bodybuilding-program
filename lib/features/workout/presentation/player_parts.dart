@@ -16,6 +16,7 @@ import 'package:my_bodybuilding_program/app/widgets/exercise_image.dart';
 import 'package:my_bodybuilding_program/app/widgets/value_dialogs.dart';
 import 'package:my_bodybuilding_program/core/utils/ids.dart';
 import 'package:my_bodybuilding_program/features/catalogue/domain/catalogue.dart';
+import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogue_controller.dart';
 import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogue_providers.dart';
 import 'package:my_bodybuilding_program/features/program/domain/estimated_duration.dart';
 import 'package:my_bodybuilding_program/features/program/domain/plan_format.dart';
@@ -23,6 +24,7 @@ import 'package:my_bodybuilding_program/features/program/domain/set_target.dart'
 import 'package:my_bodybuilding_program/features/progress/domain/logged_set.dart';
 import 'package:my_bodybuilding_program/features/settings/domain/load_unit.dart';
 import 'package:my_bodybuilding_program/features/settings/presentation/units_providers.dart';
+import 'package:my_bodybuilding_program/features/workout/domain/match_load.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout_clock.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_widgets.dart';
@@ -153,7 +155,7 @@ class SegmentBar extends StatelessWidget {
   }
 }
 
-/// Image, "EXERCISE 1 / 6", name, muscles, form cues, note and the ⋮ menu
+/// Image, "EXERCISE 1 / 6", name, muscles, form cues and the ⋮ menu
 /// (swap, skip, change unit). [compact] is the time-based header.
 class ExerciseBlock extends ConsumerStatefulWidget {
   const new({
@@ -174,20 +176,6 @@ class ExerciseBlock extends ConsumerStatefulWidget {
 class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
   bool _showCues = false;
 
-  Future<void> _editNote() async {
-    final text = await showTextPrompt(
-      context,
-      title: Strings.exerciseNote,
-      label: Strings.note,
-      initial: widget.exercise.notes,
-      helper: Strings.exerciseNoteHint,
-    );
-    if (text == null) return;
-    await ref
-        .read(workoutControllerProvider)
-        .setExerciseNotes(widget.exercise.id, text);
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -204,14 +192,6 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
       icon: Icon(
         expanded ? Symbols.unfold_less_rounded : Symbols.unfold_more_rounded,
       ),
-    );
-    final noteButton = TextButton.icon(
-      onPressed: _editNote,
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-      ),
-      icon: const Icon(Symbols.edit_note_rounded),
-      label: const Text(Strings.note),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,7 +258,6 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
                                   ),
                                   label: const Text(Strings.formCues),
                                 ),
-                              noteButton,
                             ],
                           ),
                         ),
@@ -297,33 +276,6 @@ class _ExerciseBlockState extends ConsumerState<ExerciseBlock> {
             padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: Text(info!.description, style: context.text.bodyMedium),
           ),
-        if (exercise.notes.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: InkWell(
-              onTap: _editNote,
-              child: Row(
-                children: [
-                  Icon(
-                    Symbols.edit_note_rounded,
-                    size: 18,
-                    color: colors.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      exercise.notes,
-                      style: context.text.bodyMedium!.copyWith(
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        if (widget.compact && exercise.notes.isEmpty)
-          Align(alignment: Alignment.centerLeft, child: noteButton),
       ],
     );
   }
@@ -379,7 +331,30 @@ class _ExerciseMenu extends ConsumerWidget {
   }
 }
 
-/// The personal setup note of an exercise ("seat 4, pin 7"), if any.
+/// Edits my setup note for [exerciseId] (the same note as on Exercise
+/// detail), saved at once.
+Future<void> editSetupNoteFlow(
+  BuildContext context,
+  WidgetRef ref,
+  String exerciseId,
+) async {
+  final current = ref.read(exerciseNotesProvider).value?[exerciseId] ?? '';
+  // Read before awaiting: the strip may be gone when the dialog closes
+  // (the "Up next" sheet closes itself when the rest ends).
+  final controller = ref.read(catalogueControllerProvider);
+  final text = await showTextPrompt(
+    context,
+    title: Strings.setupNote,
+    label: Strings.myNotes,
+    initial: current,
+    helper: Strings.myNotesHint,
+  );
+  if (text == null) return;
+  await controller.saveNote(exerciseId, text);
+}
+
+/// My setup note for an exercise ("seat 4, pin 7"): tap to edit it. With no
+/// note, an "Add setup note" button.
 class SetupNoteStrip extends ConsumerWidget {
   const new({required this.exerciseId, super.key});
 
@@ -388,35 +363,57 @@ class SetupNoteStrip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final note = ref.watch(exerciseNotesProvider).value?[exerciseId] ?? '';
-    if (note.trim().isEmpty) return const SizedBox.shrink();
-    final colors = context.colors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
-      decoration: BoxDecoration(
-        color: colors.secondaryContainer,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Symbols.push_pin_rounded,
-            size: 20,
-            color: colors.onSecondaryContainer,
+    void edit() => unawaited(editSetupNoteFlow(context, ref, exerciseId));
+    if (note.trim().isEmpty) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: edit,
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Text(
-              note,
-              style: context.text.bodyLarge!.copyWith(
+          icon: const Icon(Symbols.push_pin_rounded),
+          label: const Text(Strings.addSetupNote),
+        ),
+      );
+    }
+    final colors = context.colors;
+    return Material(
+      color: colors.secondaryContainer,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        onTap: edit,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Symbols.push_pin_rounded,
+                size: 20,
                 color: colors.onSecondaryContainer,
               ),
-            ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  note,
+                  semanticsLabel: '${Strings.setupNote}: $note',
+                  style: context.text.bodyLarge!.copyWith(
+                    color: colors.onSecondaryContainer,
+                  ),
+                ),
+              ),
+              Icon(
+                Symbols.edit_rounded,
+                size: 18,
+                color: colors.onSecondaryContainer,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -766,12 +763,32 @@ class _CurrentSetCardState extends ConsumerState<CurrentSetCard> {
     super.didUpdateWidget(old);
     // The unit or target changed elsewhere (unit menu, list view).
     if (old.set.target != widget.set.target) {
+      final untouched = _load == old.set.target.load;
       _target = widget.set.target;
       if (old.set.target.unitId != _target.unitId) {
         _load = _target.load;
         _unitId = _target.unitId ?? FixedIds.kgUnit;
+      } else if (untouched) {
+        _load = _target.load;
       }
     }
+  }
+
+  /// "Use 42.5 kg": the next set takes the load just done (this workout).
+  void _applyOffer(MatchLoadOffer offer) {
+    final original = widget.set.target.load;
+    if (original != null) {
+      ref
+          .read(matchLoadMemoryProvider.notifier)
+          .remember(widget.set.id, original);
+    }
+    setState(() {
+      _load = offer.load;
+      _unitId = offer.unitId;
+    });
+    unawaited(
+      ref.read(workoutControllerProvider).applyMatchLoad(widget.set, offer),
+    );
   }
 
   SetValues get _values => (
@@ -789,6 +806,13 @@ class _CurrentSetCardState extends ConsumerState<CurrentSetCard> {
     final t = _target;
     final l = widget.last;
     final isTime = widget.measure == Measure.time;
+    final memory = ref.watch(matchLoadMemoryProvider);
+    final candidate = MatchLoad.suggestion(
+      widget.exercise,
+      originalLoads: memory.originalLoads,
+      declined: memory.declined,
+    );
+    final offer = candidate?.setId == widget.set.id ? candidate : null;
     final targetText = PlanFormat.set(
       reps: t.reps,
       seconds: t.seconds,
@@ -804,7 +828,7 @@ class _CurrentSetCardState extends ConsumerState<CurrentSetCard> {
             changed: !t.isMax && t.seconds != null && _seconds != t.seconds,
             onMinus: _seconds > 5 ? () => setState(() => _seconds -= 5) : null,
             onPlus: () => setState(() => _seconds += 5),
-            onLongPress: () async {
+            onEdit: () async {
               final picked = await showGoalDialog(
                 context,
                 title: Strings.time,
@@ -822,7 +846,7 @@ class _CurrentSetCardState extends ConsumerState<CurrentSetCard> {
             changed: !t.isMax && t.reps != null && _reps != t.reps,
             onMinus: _reps > 0 ? () => setState(() => _reps--) : null,
             onPlus: () => setState(() => _reps++),
-            onLongPress: () async {
+            onEdit: () async {
               final picked = await showGoalDialog(
                 context,
                 title: Strings.reps,
@@ -836,7 +860,10 @@ class _CurrentSetCardState extends ConsumerState<CurrentSetCard> {
       load: _load,
       unit: unit,
       changed: _load != t.load,
-      onChanged: (v) => setState(() => _load = v),
+      onChanged: (v) {
+        setState(() => _load = v);
+        ref.read(matchLoadMemoryProvider.notifier).decline(widget.set.id);
+      },
       trailing: UnitChip(
         unit: unit,
         units: ref.watch(activeLoadUnitsProvider),
@@ -904,6 +931,20 @@ class _CurrentSetCardState extends ConsumerState<CurrentSetCard> {
               Expanded(child: loadStepper),
             ],
           ),
+          if (offer != null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: MatchLoadButton(
+                  label: Strings.useLoad(
+                    '${unitsById[offer.unitId]?.formatValue(offer.load) ?? formatLoadValue(offer.load, 2)}'
+                    ' ${unitsById[offer.unitId]?.name ?? ''}',
+                  ),
+                  onPressed: () => _applyOffer(offer),
+                ),
+              ),
+            ),
           const SizedBox(height: AppSpacing.md),
           if (widget.onStart case final onStart?)
             Row(
@@ -973,5 +1014,30 @@ class AddSetButton extends ConsumerWidget {
       icon: const Icon(Symbols.add_rounded),
       label: const Text(Strings.addSet),
     ),
+  );
+}
+
+/// "⇣ Use 42.5 kg" under the load stepper of the next set.
+class MatchLoadButton extends StatelessWidget {
+  const new({required this.label, required this.onPressed, super.key});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => FilledButton.tonalIcon(
+    onPressed: onPressed,
+    style: FilledButton.styleFrom(
+      // Yellow (secondary) is kept for records and the setup note.
+      backgroundColor: context.colors.primaryContainer,
+      foregroundColor: context.colors.onPrimaryContainer,
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      textStyle: context.text.labelLarge!.copyWith(
+        fontFeatures: AppTheme.tabular,
+      ),
+    ),
+    icon: const Icon(Symbols.input_rounded, size: 18),
+    label: Text(label),
   );
 }

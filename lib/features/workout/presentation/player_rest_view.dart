@@ -17,6 +17,7 @@ import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout_clock.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_parts.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_widgets.dart';
+import 'package:my_bodybuilding_program/features/workout/presentation/up_next_sheet.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/workout_controller.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/workout_flows.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/workout_providers.dart';
@@ -48,7 +49,8 @@ import 'package:my_bodybuilding_program/features/workout/presentation/workout_pr
 }
 
 /// Between two sets: what was just logged (with Edit), the rest ring with
-/// −15 / Skip / +15, and what comes next.
+/// −15 / Skip / +15, what comes next and an "Up next" button (the next
+/// exercise's sheet).
 class RestView extends ConsumerWidget {
   const new({required this.detail, super.key});
 
@@ -144,6 +146,14 @@ class RestView extends ConsumerWidget {
               exercise: exercise,
               set: set,
               sameExercise: exercise.id == detail.currentExercise?.id,
+            ),
+          ],
+          if (detail.upNextExercise case final upNext?) ...[
+            const SizedBox(height: AppSpacing.sm),
+            TextButton.icon(
+              onPressed: () => unawaited(showUpNextSheet(context, upNext.id)),
+              icon: const Icon(Symbols.visibility_rounded),
+              label: const Text(Strings.upNext),
             ),
           ],
         ],

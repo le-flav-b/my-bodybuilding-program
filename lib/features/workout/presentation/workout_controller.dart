@@ -9,6 +9,7 @@ import 'package:my_bodybuilding_program/features/progress/domain/bests.dart';
 import 'package:my_bodybuilding_program/features/progress/domain/last_time.dart';
 import 'package:my_bodybuilding_program/features/progress/domain/logged_set.dart';
 import 'package:my_bodybuilding_program/features/workout/data/workout_repository.dart';
+import 'package:my_bodybuilding_program/features/workout/domain/match_load.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/plan_diff.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout_draft.dart';
@@ -189,8 +190,13 @@ class WorkoutController {
     );
   }
 
-  Future<void> setExerciseNotes(String workoutExerciseId, String notes) =>
-      _workouts.setExerciseNotes(workoutExerciseId, notes);
+  /// "Use 42.5 kg": the next set aims for the load I just did (this
+  /// workout only; the end-of-workout prompt covers the program).
+  Future<void> applyMatchLoad(WorkoutSet set, MatchLoadOffer offer) =>
+      _workouts.setTarget(
+        set.id,
+        set.target.copyWith(load: offer.load, unitId: offer.unitId),
+      );
 
   Future<void> setWorkoutNotes(String workoutId, String notes) =>
       _workouts.setWorkoutNotes(workoutId, notes);
