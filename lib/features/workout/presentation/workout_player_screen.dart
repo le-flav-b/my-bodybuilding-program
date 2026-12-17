@@ -20,6 +20,7 @@ import 'package:my_bodybuilding_program/features/workout/presentation/player_ove
 import 'package:my_bodybuilding_program/features/workout/presentation/player_parts.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_rest_view.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_timed_view.dart';
+import 'package:my_bodybuilding_program/features/workout/presentation/up_next_sheet.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/workout_controller.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/workout_flows.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/workout_providers.dart';
@@ -38,6 +39,10 @@ class _WorkoutPlayerScreenState extends ConsumerState<WorkoutPlayerScreen> {
   BestEvent? _trophy;
   Timer? _trophyTimer;
   bool _logging = false;
+
+  /// The rest (keyed by the set just logged) the "Up next" sheet already
+  /// opened for.
+  String? _upNextShownFor;
   late final DeviceFeedback _feedback;
 
   @override
@@ -79,6 +84,8 @@ class _WorkoutPlayerScreenState extends ConsumerState<WorkoutPlayerScreen> {
       if (record != null && mounted) _showTrophy(record);
     } finally {
       _logging = false;
+      // The rest may have started while logging: open "Up next" now.
+      if (mounted) setState(() {});
     }
   }
 
@@ -91,6 +98,25 @@ class _WorkoutPlayerScreenState extends ConsumerState<WorkoutPlayerScreen> {
   void _closeTrophy() {
     _trophyTimer?.cancel();
     if (mounted) setState(() => _trophy = null);
+  }
+
+  /// Opens the "Up next" sheet once per rest when the next set is another
+  /// exercise, after the trophy overlay if one shows.
+  void _maybeShowUpNext(WorkoutDetail detail) {
+    final workout = detail.workout;
+    if (!workout.isResting || workout.isPaused) return;
+    if (_logging || _trophy != null || !detail.nextSetIsOtherExercise) return;
+    final key =
+        lastLoggedSet(detail)?.$2.id ?? workout.restEndsAt!.toIso8601String();
+    if (key == _upNextShownFor) return;
+    _upNextShownFor = key;
+    final upNext = detail.upNextExercise!;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final current = ref.read(activeWorkoutProvider).value;
+      if (current == null || !current.workout.isResting) return;
+      unawaited(showUpNextSheet(context, upNext.id));
+    });
   }
 
   @override
@@ -108,6 +134,7 @@ class _WorkoutPlayerScreenState extends ConsumerState<WorkoutPlayerScreen> {
       );
     }
     final trophy = _trophy;
+    _maybeShowUpNext(detail);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {

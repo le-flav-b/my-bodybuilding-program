@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_bodybuilding_program/core/utils/ids.dart';
 import 'package:my_bodybuilding_program/features/catalogue/domain/catalogue.dart';
 import 'package:my_bodybuilding_program/features/program/domain/set_target.dart';
 import 'package:my_bodybuilding_program/features/progress/domain/bests.dart';
@@ -320,14 +321,24 @@ void main() {
       },
     );
 
-    test('exercise and workout notes', () async {
+    test('workout note', () async {
       final id = await env.startFromSession(push);
-      final first = (await detail(id)).exercises.first;
-      await env.workouts.setExerciseNotes(first.id, ' felt heavy ');
-      await env.workouts.setWorkoutNotes(id, 'Good session');
+      await env.workouts.setWorkoutNotes(id, ' Good session ');
       final d = await detail(id);
-      expect(d.exercises.first.notes, 'felt heavy');
       expect(d.workout.notes, 'Good session');
+      expect(d.exercises.first.notes, isEmpty);
+    });
+
+    test('setTarget changes a set of this workout only', () async {
+      final id = await env.startFromSession(push);
+      final set = (await detail(id)).exercises.first.sets[1];
+      await env.workouts.setTarget(
+        set.id,
+        set.target.copyWith(load: 42.5, unitId: FixedIds.kgUnit),
+      );
+      final d = await detail(id);
+      expect(d.exercises.first.sets[1].target.load, 42.5);
+      expect(d.exercises.first.sets[1].isDone, isFalse);
     });
   });
 

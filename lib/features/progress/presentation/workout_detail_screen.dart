@@ -236,21 +236,6 @@ class _ExerciseSection extends ConsumerWidget {
   final WorkoutExercise exercise;
   final Set<String> records;
 
-  Future<void> _editNote(BuildContext context, WidgetRef ref) async {
-    final text = await showTextPrompt(
-      context,
-      title: Strings.exerciseNote,
-      label: Strings.note,
-      initial: exercise.notes,
-      helper: Strings.exerciseNoteHint,
-    );
-    if (text != null) {
-      await ref
-          .read(workoutControllerProvider)
-          .setExerciseNotes(exercise.id, text);
-    }
-  }
-
   Future<void> _remove(BuildContext context, WidgetRef ref, String name) async {
     final confirmed = await showConfirmDialog(
       context,
@@ -336,8 +321,6 @@ class _ExerciseSection extends ConsumerWidget {
                 icon: const Icon(Symbols.more_vert_rounded),
                 onSelected: (value) async {
                   switch (value) {
-                    case 'note':
-                      await _editNote(context, ref);
                     case 'progress':
                       await context.push(
                         Routes.exerciseProgress(exercise.exerciseId),
@@ -347,13 +330,6 @@ class _ExerciseSection extends ConsumerWidget {
                   }
                 },
                 itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: 'note',
-                    child: ListTile(
-                      leading: Icon(Symbols.edit_note_rounded),
-                      title: Text(Strings.exerciseNote),
-                    ),
-                  ),
                   const PopupMenuItem(
                     value: 'progress',
                     child: ListTile(
@@ -378,16 +354,6 @@ class _ExerciseSection extends ConsumerWidget {
               ),
             ],
           ),
-          if (exercise.notes.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(left: 52, top: 2),
-              child: Text(
-                exercise.notes,
-                style: context.text.bodyMedium!.copyWith(
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            ),
           for (final (i, set) in done.indexed)
             InkWell(
               onTap: () => unawaited(_editSet(context, ref, set, measure)),

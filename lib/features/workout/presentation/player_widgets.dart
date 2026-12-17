@@ -112,7 +112,7 @@ class _RingPainter extends CustomPainter {
 }
 
 /// Label, round − and + buttons and a large value. A value that differs
-/// from the target turns primary. Long-press the value to type it.
+/// from the target turns primary. Tap (or long-press) the value to type it.
 class ValueStepper extends StatelessWidget {
   const new({
     required this.label,
@@ -121,7 +121,7 @@ class ValueStepper extends StatelessWidget {
     required this.onPlus,
     this.changed = false,
     this.dim = false,
-    this.onLongPress,
+    this.onEdit,
     this.trailing,
     super.key,
   });
@@ -136,7 +136,9 @@ class ValueStepper extends StatelessWidget {
 
   /// "Body": no load.
   final bool dim;
-  final VoidCallback? onLongPress;
+
+  /// Opens the keypad dialog: a tap or a long-press on the value.
+  final VoidCallback? onEdit;
 
   /// The unit chip next to the label.
   final Widget? trailing;
@@ -184,7 +186,8 @@ class ValueStepper extends StatelessWidget {
               Expanded(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onLongPress: onLongPress,
+                  onTap: onEdit,
+                  onLongPress: onEdit,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(

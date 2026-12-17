@@ -137,3 +137,30 @@ class PlayerImagesExpanded extends _$PlayerImagesExpanded {
 
   void toggle() => state = !state;
 }
+
+/// What the "Use 42.5 kg" shortcut remembers while the app runs: the target
+/// load a set had before the shortcut changed it, and the sets whose load I
+/// changed myself (no offer on those).
+typedef MatchLoadMemoryState = ({
+  Map<String, double> originalLoads,
+  Set<String> declined,
+});
+
+@Riverpod(keepAlive: true)
+class MatchLoadMemory extends _$MatchLoadMemory {
+  @override
+  MatchLoadMemoryState build() => (originalLoads: const {}, declined: const {});
+
+  void remember(String setId, double originalLoad) => state = (
+    originalLoads: {...state.originalLoads, setId: originalLoad},
+    declined: state.declined,
+  );
+
+  void decline(String setId) {
+    if (state.declined.contains(setId)) return;
+    state = (
+      originalLoads: state.originalLoads,
+      declined: {...state.declined, setId},
+    );
+  }
+}

@@ -617,19 +617,13 @@ class WorkoutRepository {
 
   // ------------------------------------------------------------------ notes
 
+  /// The workout note (summary, workout detail). The per-exercise
+  /// `workout_exercises.notes` column is no longer written (v1.0.6).
   Future<void> setWorkoutNotes(String workoutId, String notes) =>
       _db.historyDao.patch(
         _db.workouts,
         workoutId,
         WorkoutsCompanion(notes: Value(notes.trim())),
-        _clock(),
-      );
-
-  Future<void> setExerciseNotes(String workoutExerciseId, String notes) =>
-      _db.historyDao.patch(
-        _db.workoutExercises,
-        workoutExerciseId,
-        WorkoutExercisesCompanion(notes: Value(notes.trim())),
         _clock(),
       );
 
