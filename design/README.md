@@ -1,6 +1,6 @@
 # Design: My Bodybuilding Program
 
-Approved design (design session, 2026-11-15; v1.0.1 changes: manual personal records, "Bests" naming, no empty-state art, new app icon; v1.0.4: Settings › Reminders, `repeat` icon on Program's empty state). **This folder is what app sessions read.** Figma mirrors it for viewing only (refreshed for v1.0.6 on 2026-12-17 with the screenshots below; see [`figma.md`](figma.md)).
+Approved design (design session, 2026-11-15; v1.0.1 changes: manual personal records, "Bests" naming, no empty-state art, new app icon; v1.0.4: Settings › Reminders, `repeat` icon on Program's empty state; v1.0.7: portrait only, Duplicate session, exercise preview sheet in the session editor and the picker). **This folder is what app sessions read.** Figma mirrors it for viewing only (refreshed for v1.0.6 on 2026-12-17 with the screenshots below; see [`figma.md`](figma.md)).
 
 Since v1.0.1, "PR" means only a personal record logged by hand; the records computed from the training sets are called **Bests**. The HTML previews and the component sheets still show the v1.0 labels ("New record", "PR" chips); where they differ, this file and the app screenshots in `screens/` win.
 
@@ -9,7 +9,7 @@ Since v1.0.1, "PR" means only a personal record logged by hand; the records comp
 | Tokens (colours light/dark, type, spacing, radius, sizes) | [`tokens.json`](tokens.json) |
 | HTML source of every sheet and screen, light + dark | [`preview/index.html`](preview/index.html) |
 | Clickable prototype (all flows) | [`preview/prototype.html`](preview/prototype.html) |
-| Screenshots of the **current app** (v1.0.6), `<screen>_<state>_<theme>.png`, listed in [§ 6](#6-screenshots-of-the-current-app) | [`screens/`](screens/) |
+| Screenshots of the **current app** (v1.0.7), `<screen>_<state>_<theme>.png`, listed in [§ 6](#6-screenshots-of-the-current-app) | [`screens/`](screens/) |
 | Design-session sheets (v1.0 design, 2026-11-15): `foundations.png`, `components_1..4.png`; v2 cloud backup design: `settings_cloud-*` | [`screens/`](screens/) |
 | What is in Figma and what is left there | [`figma.md`](figma.md) |
 
@@ -22,6 +22,7 @@ Behaviour is specified in Notion (Features, Screens & Navigation). This file cov
 ### Theme
 - Material 3, `useMaterial3: true`. Build both `ThemeData`s from `tokens.json`: `color.light` / `color.dark` map 1:1 to `ColorScheme` fields (`primary`, `onPrimary`, `primaryContainer`, `surfaceContainerLow`, …). The non-M3 roles (`brand`, `brandLight`, `trophy`, `trophyText`, `success`, `chart1..4`; `imageWell` was removed in v1.0.5) go in an `AppColors` `ThemeExtension`.
 - Theme mode: System / Light / Dark (Settings).
+- **Orientation**: portrait only (v1.0.7). Every screen, dialog and sheet is laid out for the 412 × 915 portrait frame; the app never rotates (Flutter `setPreferredOrientations` + the activity's `screenOrientation`).
 
 ### Colour decisions (WCAG AA)
 | Pair | Ratio | Use |
@@ -44,7 +45,7 @@ Every number that changes live (timers, steppers, stats) uses tabular figures (`
 - Touch targets ≥ 48. Buttons 48 high; **big** buttons 64 high / 18 sp for the one main action of a screen (Start, Done, Finish, Stop, Resume). App bar 64, nav bar 80.
 
 ### Icons
-Material Symbols **Rounded** → Flutter `Icons.<name>_rounded` (no extra package). Filled variant for the active nav tab and for play/trophy/fire. Names used: `today`, `fitness_center`, `monitoring` (→ `Icons.insights_rounded` if missing), `person`, `play_arrow`, `pause`, `stop`, `check`, `close`, `add`, `remove`, `history`, `schedule`, `timer`, `skip_next`, `swap_horiz`, `view_list`, `drag_indicator`, `more_vert`, `edit`, `edit_note`, `push_pin`, `trophy` (→ `Icons.emoji_events_rounded`), `local_fire_department`, `flag`, `block`, `delete`, `inventory_2`, `restore`, `straighten`, `accessibility_new`, `settings`, `contrast`, `cloud_upload`, `sync`, `add_a_photo`, `photo_camera`, `image`, `exercise` (→ `Icons.fitness_center_rounded`), `done_all`, `menu_book`, `repeat` (the loop; was `replay` until v1.0.4, which read as "retry"), `replay` (undo a skip in the workout list), `visibility_off`, `lock`, `info`, and for the reminders (v1.0.4) `notifications`, `monitor_weight`, `event_repeat`; v1.0.5 adds `category` (Movements), `unfold_less` / `unfold_more` (player images), `star` (main equipment), `arrow_drop_down`; v1.0.6 adds `south` (match load) and `expand_less` (the rest view's NEXT card opens the Up next sheet).
+Material Symbols **Rounded** → Flutter `Icons.<name>_rounded` (no extra package). Filled variant for the active nav tab and for play/trophy/fire. Names used: `today`, `fitness_center`, `monitoring` (→ `Icons.insights_rounded` if missing), `person`, `play_arrow`, `pause`, `stop`, `check`, `close`, `add`, `remove`, `history`, `schedule`, `timer`, `skip_next`, `swap_horiz`, `view_list`, `drag_indicator`, `more_vert`, `edit`, `edit_note`, `push_pin`, `trophy` (→ `Icons.emoji_events_rounded`), `local_fire_department`, `flag`, `block`, `delete`, `inventory_2`, `restore`, `straighten`, `accessibility_new`, `settings`, `contrast`, `cloud_upload`, `sync`, `add_a_photo`, `photo_camera`, `image`, `exercise` (→ `Icons.fitness_center_rounded`), `done_all`, `menu_book`, `repeat` (the loop; was `replay` until v1.0.4, which read as "retry"), `replay` (undo a skip in the workout list), `visibility_off`, `lock`, `info`, and for the reminders (v1.0.4) `notifications`, `monitor_weight`, `event_repeat`; v1.0.5 adds `category` (Movements), `unfold_less` / `unfold_more` (player images), `star` (main equipment), `arrow_drop_down`; v1.0.6 adds `south` (match load) and `expand_less` (the rest view's NEXT card opens the Up next sheet); v1.0.7 adds `visibility` (the coral eye that opens the exercise preview sheet).
 Fallbacks where the Symbols name has no `Icons` constant: `monitoring` → `insights`, `trophy` → `emoji_events`, `exercise` → `fitness_center`. If the coding session prefers exact glyphs, adding `material_symbols_icons` is a dependency decision (Notion > Technical).
 
 ### Images
@@ -74,6 +75,7 @@ See `screens/components_1..4.png` and `preview/components-*.html`.
 | **Unit chip + menu** | 24-high outlined chip "kg ▾" on the load stepper. Menu: units with their step, selected = `primaryContainer` + check, separator, "Manage units". Applies to the remaining sets of that exercise. |
 | **Rest timer** | Ring 280, stroke 12, track `surfaceContainerHigh`, progress `brand`, round cap, drains clockwise from 12 o'clock. Centre: "REST" label, time `timer` 96 sp, "of 1:30". Controls: −15 and +15 round 64 buttons, tonal big Skip. Next-up card below (next set, or next exercise after the last set), with an `expand_less` chevron: tap → Up next sheet (v1.0.6). |
 | **Up next sheet** (v1.0.6, `player_up-next_*`) | Modal bottom sheet with drag handle, at most 85 % of the height. Top: compact rest pill (`surfaceContainerHigh`, full radius: `timer` icon in `brand`, "REST", time `titleLarge` 700 tabular, Skip text button), counting down live. Scrolling body: name `headlineSmall` 700, muscles, alternating images 200 high (side by side with reduce motion; one image still), "FORM CUES" + description, setup note strip (editable; an empty save clears it back to "Add setup note"). About the exercise of the upcoming set (same or next exercise). Opens only from the rest view's NEXT card (never by itself); closes by itself when the rest ends or is skipped; swipe down to close. |
+| **Exercise preview sheet** (v1.0.7, `session-editor_preview_*`, `exercise-picker_preview_*`) | The Up next sheet's body without the rest pill (`ExerciseSheetBody` in `up_next_sheet.dart`): name, muscles, alternating images 200 high, "FORM CUES", then, from the session editor only, "PLANNED SETS" (one row per set: "Set 1" `bodyLarge` `onSurfaceVariant` left, "10 × 40 kg" `bodyLarge` 600 tabular right) and "Rest 2:00 between sets" (`bodyMedium` `onSurfaceVariant`), then the setup note strip (editable). Opened by the **preview eye**: `visibility` icon 20 in `brand` coral, 48 touch target, tooltip "Preview exercise". Swipe down or tap outside to close. |
 | **Timed-set timer** | Same ring. Lead-in: `secondary` (yellow) ring, "GET READY", 3-2-1 with beeps. Hold: `primary` ring counts down, "target · last" under the time, big **Stop**; at 0 → beep, set logged automatically, rest starts. Max: no progress arc, counts up, shows best. |
 | **Trophy chip** (`TrophyChip`, was PR chip) | 24 high pill, `trophy` fill, dark text, filled trophy icon: "Best" (training best, default), "Best PR" (personal records), "Heaviest · 42.5 kg", "Longest hold · 1:20". |
 | **Multi-unit chart** (`fl_chart`) | In a `surfaceContainerLow` card. One point per workout (best load / best reps / best time). Each unit its own colour (`chart1..4`) and scale: first visible unit → left axis, second → right axis, others drawn without labels. Unit name above each axis in its colour. Lines only join points of the same unit. Best points: 6 px `trophy` dot with dark outline. Tap/drag: dashed vertical cursor + inverse-surface tooltip (date, best set, "Best"). Legend chips toggle units. Range segmented row 1M / 3M / 6M / 1Y / All. |
@@ -87,7 +89,7 @@ See `screens/components_1..4.png` and `preview/components-*.html`.
 | **Empty state** | Centered: icon in a 96 circle (`surfaceContainer`, 40 icon), title 20 sp (24 for the first-launch welcome), body 14 sp max 280 wide, optional CTA. No illustrations. |
 | **PR card** (`PrSummaryCard`, v1.0.1) | `surfaceContainerLow`, radius 16. 40 trophy circle (`trophy` fill when there is a PR, grey otherwise), overline "PERSONAL RECORD", best PR `titleLarge` 700 tabular (or "No PR yet"), "date · History · n", tonal 48 + button (Add PR), chevron. Tap → Personal records. |
 | **PR dialog** (v1.0.1) | Dialog "Add PR" / "Edit PR": date button (today by default, no future dates), then for a reps exercise Load (optional) + unit dropdown, then Reps (helper "A load, reps, or both."); for a time exercise Time ("Minutes:seconds, or seconds") then Load + unit. Note (optional). Errors under the field. Cancel / Save. |
-| **Exercise picker** | Modal bottom sheet ~90 % height, radius 28 top, grab handle. Title "Add exercise" / "Swap exercise" + "New" text button, subtitle when swapping, 56-high pill search, scrollable muscle filter chips (multi-select; swap starts on the current exercise's primary muscle), catalogue rows (well 56). |
+| **Exercise picker** | Modal bottom sheet ~90 % height, radius 28 top, grab handle. Title "Add exercise" / "Swap exercise" + "New" text button, subtitle when swapping, 56-high pill search, scrollable muscle filter chips (multi-select; swap starts on the current exercise's primary muscle), catalogue rows (well 56), each ending with the preview eye (v1.0.7): it opens the exercise preview sheet **over the picker** (a second modal sheet; the picker keeps its search, filters and scroll below it). Tapping the row itself picks. |
 | **Filter chips / search** | Chips 32 high radius 8, outlined; selected `primaryContainer` with check. "Archived" chip with `inventory_2`. |
 | **Unit editor** | Dialog: Name (outlined field, helper "Shown after the value"), Step field, Decimals segmented 0/1/2, live preview "5 → 6 → 7 level". Edit adds "Archive" on the left. kg is locked. |
 | **Settings tiles** | 56+ list tiles: leading icon, title/subtitle, trailing value + chevron, M3 switch, or inline − n + stepper. Section labels `titleSmall` in `primary`. |
@@ -127,7 +129,7 @@ Back (to player), "Push A · exercises", "18:22 · 2 / 6 done", pause. Exercise 
 Title "Program". "Exercises" entry card (→ catalogue, count). "SESSIONS · LOOP OF 3" + "Drag to reorder". Session rows (tap body → editor, play → preview). Loop note "After Legs, back to Pull A". Extended FAB "Add session" → name dialog (label "Session name", no example hint). No sessions: icon empty state (`repeat`, the loop arrows, since v1.0.4; `screens/program_empty_*`) with "Create your first session".
 
 ### Session editor
-Back, "Edit session", ⋮ (delete session). Name field. Exercise **cards** (drag handle, start image 48, name, one-line summary "4 × 10 · 40 kg · rest 2:00", expand chevron). Expanded card: set table (# · Reps/Time · Load · Unit · ✕), 40-high value boxes ("max" in primary, "Body" grey, "+5"/"−10"), "Add set" (copies last), rest chip "Rest 1:30", delete exercise. Tonal block "Add exercise" (→ picker).
+Back, "Edit session", ⋮ menu (`session-editor_menu_*`): **Duplicate session** (v1.0.7) then **Delete session** (error colour). Duplicate creates "Push A (copy)" right after the original in the loop, replaces this editor with the copy's (Back → the screen below) and shows the snackbar "Session duplicated" (`session-editor_duplicated_*`). Name field. Exercise **cards** (drag handle, start image 48, name, one-line summary "4 × 10 · 40 kg · rest 2:00", preview eye (v1.0.7, → exercise preview sheet with the planned sets, `session-editor_preview_*`), expand chevron). Expanded card: set table (# · Reps/Time · Load · Unit · ✕), 40-high value boxes ("max" in primary, "Body" grey, "+5"/"−10"), "Add set" (copies last), rest chip "Rest 1:30", delete exercise. Tonal block "Add exercise" (→ picker).
 
 ### Exercises (catalogue)
 Back, "Exercises". Search ("Search 427 exercises"; matches names, aliases and movement names), two chip rows: Archived toggle + muscles, then equipment (v1.0.5). Within a row chips are any-of; between rows they combine (muscle AND equipment). Results are **grouped by movement** (v1.0.5): `titleSmall` `onSurfaceVariant` header per movement, A–Z, "Other" (no movement) last. Catalogue rows → Exercise detail. The exercise picker uses the same list. Extended FAB "New exercise". No match → empty state with "Create '…'".
@@ -195,7 +197,7 @@ node design/preview/tools/build_proto.mjs                       # hotspots → p
 
 ## 6. Screenshots of the current app
 
-Rendered from the real app (v1.0.6) by `flutter test tool/screenshots/current_test.dart` (412 × 915 dp at 2×, real fonts, demo data from `test/helpers/demo_data.dart` and `workout_data.dart`; alternating exercise images show their **start** image). The suite writes to `build/screenshots/current/`; copy the PNGs here to refresh. Each state exists as `<screen>_<state>_light.png` and `_dark.png`: **52 states, 104 files**. The same images, in the same order, are on Figma's Screens & Prototype page.
+Rendered from the real app (v1.0.7) by `flutter test tool/screenshots/current_test.dart` (412 × 915 dp at 2×, real fonts, demo data from `test/helpers/demo_data.dart` and `workout_data.dart`; alternating exercise images show their **start** image). The suite writes to `build/screenshots/current/`; copy the PNGs here to refresh. Each state exists as `<screen>_<state>_light.png` and `_dark.png`: **56 states, 112 files**. The same images, in the same order, are on Figma's Screens & Prototype page.
 
 | Tab | File stem (`screens/<stem>_light.png` / `_dark.png`) | What it shows |
 |---|---|---|
@@ -222,8 +224,12 @@ Rendered from the real app (v1.0.6) by `flutter test tool/screenshots/current_te
 | Program | `program_default` | Program |
 |  | `program_empty` | Program · empty |
 |  | `session-editor_default` | Session editor |
+|  | `session-editor_preview` | Session editor · exercise preview sheet with planned sets (v1.0.7) |
+|  | `session-editor_menu` | Session editor · ⋮ menu: Duplicate / Delete session (v1.0.7) |
+|  | `session-editor_duplicated` | Session editor · the copy, "Session duplicated" (v1.0.7) |
 |  | `session-editor_empty` | Session editor · empty |
 |  | `exercise-picker_default` | Exercise picker |
+|  | `exercise-picker_preview` | Exercise picker · preview sheet over the picker (v1.0.7) |
 |  | `catalogue_default` | Catalogue · grouped by movement |
 |  | `catalogue_filtered` | Catalogue · filters (Chest + Dumbbell) |
 |  | `catalogue_no-match` | Catalogue · no match |

@@ -158,6 +158,13 @@ abstract final class Strings {
   // Session editor
   static const String editSession = 'Edit session';
   static const String deleteSession = 'Delete session';
+  static const String duplicateSession = 'Duplicate session';
+  static String sessionCopyName(String name) => '$name (copy)';
+  static const String sessionDuplicated = 'Session duplicated';
+  static const String previewExercise = 'Preview exercise';
+  static const String plannedSets = 'Planned sets';
+  static String setLabel(int number) => 'Set $number';
+  static String restBetweenSetsOf(String clock) => 'Rest $clock between sets';
   static String deleteSessionTitle(String name) => 'Delete "$name"?';
   static const String deleteSessionBody =
       'The session leaves your program. Past workouts done from it stay in '

@@ -11,7 +11,7 @@ An Android app (Flutter) to plan my training, guide me through each workout, and
 1. **Specifications**: done.
 2. **Design**: done (see "Design session outcome" below).
 3. **Catalogue seed** (data task, separate): done (`assets/seed/`, `tools/seed/`).
-4. **App**: milestones M0–M6 (v1.0) done, then the 1.0.x line (v1.0.1 fixes, v1.0.2 icon, v1.0.4 reminders, v1.0.5 catalogue review, v1.0.6 workout fixes); the later items next, one branch + PR each, following `CLAUDE.md`, Notion and `design/` (never Figma). See "App session: current state / next step" at the end.
+4. **App**: milestones M0–M6 (v1.0) done, then the 1.0.x line (v1.0.1 fixes, v1.0.2 icon, v1.0.4 reminders, v1.0.5 catalogue review, v1.0.6 workout fixes, v1.0.7 portrait / duplicate session / exercise preview); the later items next, one branch + PR each, following `CLAUDE.md`, Notion and `design/` (never Figma). See "App session: current state / next step" at the end.
 
 A "master" session coordinates the work and the move from one session to the next.
 
@@ -49,7 +49,7 @@ A "master" session coordinates the work and the move from one session to the nex
   - Calendar, plus a weekly streak (≥ N workouts per week, default 3).
 - **Navigation:** 4 tabs, Today · Program · Progress · Profile. Settings opens from Profile. The exercise catalogue lives inside Program.
 - **Profile:** bodyweight log + chart, stats (totals, streaks, this month vs last) and the latest 5 PRs.
-- **Later:** reminders (v1.0.4, done), catalogue review (v1.0.5, done), workout fixes (v1.0.6, done), export / import backup (v1.1.0, next), progress photos (v1.2.0: pose tags, private, local), then supersets and media controls. **v2 = deployment** (cloud sync, languages, compliance, store; 2.x): later or never. **Versions follow semver** (Notion > Technical > Decisions > "Version numbers"): fix or small change = PATCH, new feature = MINOR, deployment = MAJOR; the Development database's Version column is text ("1.0.6").
+- **Later:** reminders (v1.0.4, done), catalogue review (v1.0.5, done), workout fixes (v1.0.6, done), portrait only + duplicate session + exercise preview in the editor (v1.0.7, done), empty-workout fix (v1.0.8, next), export / import backup (v1.1.0), progress photos (v1.2.0: pose tags, private, local), then supersets and media controls. **v2 = deployment** (cloud sync, languages, compliance, store; 2.x): later or never. **Versions follow semver** (Notion > Technical > Decisions > "Version numbers"): fix or small change = PATCH, new feature = MINOR, deployment = MAJOR; the Development database's Version column is text ("1.0.6").
 - **Dropped:** music, random session, ~~manual max load~~ (back in v1.0.1 as personal records), fixed weekly split, progression suggestions, variants, ~~equipment, movement patterns~~ (back in v1.0.5 as tags and catalogue groups), favourites/hidden, warm-up and failure flags, blocks, phases, several programs.
 
 ## Brief for the DESIGN session
@@ -155,7 +155,9 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
 - [x] Catalogue review (v1.0.5): seed v2, equipment + movements, two images per exercise
 - [x] v1.0.6 workout fixes (tap to type, match load, setup note in the player, Up next sheet)
 - [x] Figma refresh (v1.0.6): `design/screens/` = real app screenshots, Figma mirror updated
-- [ ] Export / import backup (v1.1.0) ← *next*
+- [x] v1.0.7: portrait only, duplicate session, exercise preview in the editor
+- [ ] v1.0.8 fix: empty workout ← *next*
+- [ ] Export / import backup (v1.1.0)
 - [ ] Later items (v1.2.0 Progress photos, then supersets, media controls)
 - [ ] v2 Deployment (later or never: cloud sync, languages, compliance, store)
 
@@ -163,7 +165,7 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
 
 *Updated at the end of every milestone. A fresh session resumes from `main` plus this section.*
 
-**Done so far:** M0–M6 (v1.0.0), the v1.0.1 fixes, the v1.0.2 icon, the v1.0.4 reminders, the v1.0.5 catalogue import and the v1.0.6 workout fixes are released.
+**Done so far:** M0–M6 (v1.0.0), the v1.0.1 fixes, the v1.0.2 icon, the v1.0.4 reminders, the v1.0.5 catalogue import, the v1.0.6 workout fixes and v1.0.7 (portrait, duplicate session, exercise preview) are released.
 - M0: 4-tab shell, theme from `design/tokens.json`, CI.
 - M1: Drift database, repositories, seed import, all domain rules with unit tests.
 - M2: catalogue (search, muscle filter, archived), exercise detail (my notes edited in place) and create/edit (photo from camera or gallery, muscles primary/secondary, Delete / Archive / Restore), exercise picker sheet (`showExercisePicker(replacing: …, initialMuscleIds: …)`), Program tab (loop, next session, drag to reorder, add session, play → preview), session editor, Settings (Appearance + Library), Load units, Muscles.
@@ -209,7 +211,13 @@ Goal: the design for this spec, approved by me screen by screen, saved in the re
   - Tests: `test/domain/v106_workout_rules_test.dart`, `test/widgets/v106_workout_fixes_test.dart`, repository `setTarget`; renders `tool/screenshots/v106_test.dart` → `design/screens/v106_*`. Version `1.0.6+14` (builds 12–14 were all released as v1.0.6, the release's APK replaced each time).
   - Gotcha: in `tool/screenshots`, settle after every `tester.runAsync` database write before the next one (otherwise the run hangs), and `reveal` a button before tapping it (an off-screen tap lands on whatever is there, e.g. the next-exercise footer).
 
-**Next step:** **v1.1.0 Export / import (backup)** (Notion > Development and Features > Export / import): with cloud sync in v2, this is the only protection of the owner's data. Then v1.2.0 Progress photos, then supersets, media controls (each a MINOR). Fixes and small changes are PATCH releases. Catalogue content changes go through `tools/seed/` with a new seed version (keys stay; new keys get appended to the registry). Cloud sync moved to v2 (later or never); the data layer stays sync-ready (`SyncedTable` columns, `dirty` flag, `SyncMerge`) and `design/screens/settings_cloud-*` keeps its design.
+- v1.0.7 (Notion Development "v1.0.7: portrait only, duplicate session, exercise preview in the editor"):
+  - **Portrait only**: `App.orientations` (`[portraitUp]`) set by `SystemChrome.setPreferredOrientations` in `main.dart` before `runApp`, plus `android:screenOrientation="portrait"` on MainActivity. `test/app/portrait_test.dart` checks both.
+  - **Duplicate session**: `ProgramRepository.duplicateSession(id, name:)` (one transaction: new session at the original's position + 1, later ones shifted by `_writeOrder`, live session exercises and planned sets copied with new ids through `insertSynced`; pointer untouched). `ProgramController.duplicateSession(id, name)` names it `Strings.sessionCopyName` ("<name> (copy)"). Session editor ⋮: "Duplicate session" above "Delete session"; it saves a pending rename first, then `context.pushReplacement(Routes.session(copy))` + snackbar "Session duplicated".
+  - **Exercise preview sheet**: `up_next_sheet.dart` now has `ExerciseSheetBody` (name, muscles, alternating images, form cues, optional "Planned sets" rows + "Rest 2:00 between sets", `SetupNoteStrip`) used by `UpNextSheet` (workout, unchanged: compact rest pill, closes when the rest ends) and `ExercisePreviewSheet` / `showExercisePreviewSheet(context, exerciseId, plan:)`. `ExercisePreviewButton` = the coral eye (`visibility`, 20, `brand`, tooltip "Preview exercise"). Session editor cards: eye before the chevron, with the planned sets. Picker: `CatalogueList.onExercisePreview` → `CatalogueRow.onPreview` (eye at the end of each row, add and swap pickers); the sheet is a second modal sheet over the picker, which stays mounted (search, filters, scroll kept). Checked in widget tests and renders: no gesture or layout problem.
+  - Tests: `test/data/program_repository_test.dart` (duplicateSession ×3), `test/widgets/v107_session_editor_test.dart` (4), `test/app/portrait_test.dart` (2). Renders: `current_test.dart` adds `session-editor_preview`, `session-editor_menu`, `session-editor_duplicated`, `exercise-picker_preview` (56 states; copied to `design/screens/`; Figma not refreshed). Version `1.0.7+15`.
+
+**Next step:** **v1.0.8 fix: empty workout** (Notion Development "v1.0.8 fix: empty workout": reproduce, fix, add a test; spec in Features > Today (Empty workout) and Program & rotation). Then **v1.1.0 Export / import (backup)** (Notion > Development and Features > Export / import): with cloud sync in v2, this is the only protection of the owner's data. Then v1.2.0 Progress photos, then supersets, media controls (each a MINOR). Fixes and small changes are PATCH releases. Catalogue content changes go through `tools/seed/` with a new seed version (keys stay; new keys get appended to the registry). Cloud sync moved to v2 (later or never); the data layer stays sync-ready (`SyncedTable` columns, `dirty` flag, `SyncMerge`) and `design/screens/settings_cloud-*` keeps its design.
 
 **UI building blocks (M2):** `lib/app/widgets/`: `ExerciseImageView` / `ExerciseThumb` (seed image, user photo or muscle placeholder; `ImageWell` removed in v1.0.5), `AlternatingExerciseImages` (v1.0.5), `Overline`, `InfoLine`, `PillBadge`, `TabTitle`, `SearchField`, `AppFilterChip`, `BigButton`, `EmptyState`, dialogs (`showConfirmDialog`, `showTextPrompt`, `showAppSnackBar`), value dialogs (`showGoalDialog` for reps/seconds/rest with optional "max", `showLoadDialog`). Tonal buttons use `AppTheme.tonal(colors)` (the M3 `FilledButton.tonal` would be yellow here). App bars: back-arrow screens use the theme's title spacing (title at 56 dp); tab screens set `titleSpacing: AppSpacing.lg`. Strings are all in `lib/app/strings.dart`.
 

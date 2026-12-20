@@ -103,7 +103,9 @@ Details and status are in the Notion **Development** database. Version numbers f
 | 1.0.x | Fixes and small changes | 1.0.1 fixes, 1.0.2 icon, 1.0.4 Reminders (training + weigh-in, Settings › Reminders); the line stays open |
 | 1.0.5 | Catalogue review | Every pre-filled exercise reviewed with the owner; seed version 2 (permanent keys, equipment, movements, start/end images) imported |
 | 1.0.6 | Workout fixes | Tap a value to type it, "Use 42.5 kg" match load, setup note editable in the player (per-exercise workout notes removed from the UI), "Up next" sheet during rest |
-| 1.1.0 | Export / import (next) | Backup of all data and own images to one file I keep (Notion > Features > Export / import) |
+| 1.0.7 | Editor and orientation | Portrait only, Duplicate session, exercise preview sheet (eye) in the session editor and the exercise picker |
+| 1.0.8 | Empty-workout fix (next) | Notion Development "v1.0.8 fix: empty workout" |
+| 1.1.0 | Export / import | Backup of all data and own images to one file I keep (Notion > Features > Export / import) |
 | 1.2.0 | Progress photos | Local progress photos (pose tags, private, linked bodyweight) |
 | 1.x | Later | Supersets, media controls (each a MINOR); fixes and small changes as PATCH releases |
 | 2.x | Deployment (later or never) | Cloud sync (2.1), languages (2.2), compliance, store |
