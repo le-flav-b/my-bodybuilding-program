@@ -5,12 +5,14 @@ import 'package:my_bodybuilding_program/app/router.dart';
 import 'package:my_bodybuilding_program/app/strings.dart';
 import 'package:my_bodybuilding_program/features/catalogue/data/catalogue_repository.dart';
 import 'package:my_bodybuilding_program/features/catalogue/domain/catalogue.dart';
+import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogue_list.dart';
 import 'package:my_bodybuilding_program/features/profile/presentation/profile_screen.dart';
 import 'package:my_bodybuilding_program/features/program/data/program_repository.dart';
 import 'package:my_bodybuilding_program/features/progress/data/history_repository.dart';
 import 'package:my_bodybuilding_program/features/settings/data/settings_repository.dart';
 import 'package:my_bodybuilding_program/features/settings/domain/app_settings.dart';
 import 'package:my_bodybuilding_program/features/workout/data/workout_repository.dart';
+import 'package:my_bodybuilding_program/features/workout/presentation/up_next_sheet.dart';
 
 import '../../test/helpers/demo_data.dart';
 import '../../test/helpers/reveal.dart';
@@ -37,7 +39,7 @@ enum _Data {
   rich,
 }
 
-/// Renders every screen of the current app (v1.0.6) and its main states in
+/// Renders every screen of the current app (v1.0.7) and its main states in
 /// light and dark, named `<screen>_<state>_<theme>.png` as in
 /// `design/screens/`. Run with
 /// `flutter test tool/screenshots/current_test.dart`.
@@ -294,6 +296,11 @@ void main() {
       await tester.tap(find.byIcon(Symbols.keyboard_arrow_down_rounded).at(1));
       await app.settle(tester);
       await shot(tester, 'session-editor_default');
+      await tester.tap(find.byTooltip(Strings.previewExercise).first);
+      await app.settle(tester);
+      await shot(tester, 'session-editor_preview');
+      Navigator.of(tester.element(find.byType(ExercisePreviewSheet))).pop();
+      await app.settle(tester);
       app.container.read(routerProvider).pop();
       await app.settle(tester);
       await go(tester, app, Routes.session(demo.legsId));
@@ -301,6 +308,33 @@ void main() {
       await tester.tap(find.text(Strings.addExercise));
       await app.settle(tester);
       await shot(tester, 'exercise-picker_default');
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(CatalogueList),
+          matching: find.byType(TextField),
+        ),
+        'hip thrust',
+      );
+      await app.settle(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.widgetWithText(CatalogueRow, 'Hip thrust'),
+          matching: find.byTooltip(Strings.previewExercise),
+        ),
+      );
+      await app.settle(tester);
+      await shot(tester, 'exercise-picker_preview');
+    });
+
+    testWidgets('session editor menu ($theme)', (tester) async {
+      final (app, demo, _) = await start(tester, _Data.program);
+      await go(tester, app, Routes.session(demo.pushId));
+      await tester.tap(find.byTooltip(Strings.more));
+      await app.settle(tester);
+      await shot(tester, 'session-editor_menu');
+      await tester.tap(find.text(Strings.duplicateSession));
+      await app.settle(tester);
+      await shot(tester, 'session-editor_duplicated');
     });
 
     testWidgets('catalogue grouped, filtered, no match ($theme)', (

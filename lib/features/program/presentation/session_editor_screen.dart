@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_bodybuilding_program/app/router.dart';
 import 'package:my_bodybuilding_program/app/strings.dart';
 import 'package:my_bodybuilding_program/app/theme/app_colors.dart';
 import 'package:my_bodybuilding_program/app/theme/app_theme.dart';
@@ -20,6 +21,7 @@ import 'package:my_bodybuilding_program/features/program/presentation/program_co
 import 'package:my_bodybuilding_program/features/program/presentation/program_providers.dart';
 import 'package:my_bodybuilding_program/features/program/presentation/set_table_editor.dart';
 import 'package:my_bodybuilding_program/features/settings/presentation/units_providers.dart';
+import 'package:my_bodybuilding_program/features/workout/presentation/up_next_sheet.dart';
 
 /// Edits a session: its name, its exercises in order, and for each one its
 /// planned sets and rest time. Every change is saved at once.
@@ -133,6 +135,23 @@ class _SessionEditorScreenState extends ConsumerState<SessionEditorScreen> {
     if (mounted) context.pop();
   }
 
+  /// Saves a pending rename, copies the session right after it and opens
+  /// the copy in place of this editor.
+  Future<void> _duplicateSession(String savedName) async {
+    final typed = _name.text.trim();
+    if (_renameTimer?.isActive ?? false) {
+      _renameTimer!.cancel();
+      await _controller.renameSession(widget.sessionId, typed);
+    }
+    final copyId = await _controller.duplicateSession(
+      widget.sessionId,
+      typed.isEmpty ? savedName : typed,
+    );
+    if (!mounted) return;
+    showAppSnackBar(context, Strings.sessionDuplicated);
+    context.pushReplacement(Routes.session(copyId));
+  }
+
   @override
   Widget build(BuildContext context) {
     final plan = ref.watch(sessionPlanProvider(widget.sessionId));
@@ -153,6 +172,10 @@ class _SessionEditorScreenState extends ConsumerState<SessionEditorScreen> {
             tooltip: Strings.more,
             icon: const Icon(Symbols.more_vert_rounded),
             itemBuilder: (context) => [
+              PopupMenuItem(
+                onTap: () => _duplicateSession(plan.session.name),
+                child: const Text(Strings.duplicateSession),
+              ),
               PopupMenuItem(
                 onTap: () => _deleteSession(plan.session.name),
                 child: Text(
@@ -333,6 +356,15 @@ class _ExerciseCard extends ConsumerWidget {
                         ),
                       ),
                     ],
+                  ),
+                ),
+              ),
+              ExercisePreviewButton(
+                onPressed: () => unawaited(
+                  showExercisePreviewSheet(
+                    context,
+                    exercise.exerciseId,
+                    plan: exercise,
                   ),
                 ),
               ),

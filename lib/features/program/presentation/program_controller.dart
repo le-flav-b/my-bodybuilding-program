@@ -1,3 +1,4 @@
+import 'package:my_bodybuilding_program/app/strings.dart';
 import 'package:my_bodybuilding_program/features/catalogue/domain/catalogue.dart';
 import 'package:my_bodybuilding_program/features/program/data/program_repository.dart';
 import 'package:my_bodybuilding_program/features/program/domain/set_target.dart';
@@ -27,6 +28,10 @@ class ProgramController {
 
   Future<void> deleteSession(String sessionId) =>
       _program.deleteSession(sessionId);
+
+  /// Copies a session as "`name` (copy)" right after it; returns the copy.
+  Future<String> duplicateSession(String sessionId, String name) =>
+      _program.duplicateSession(sessionId, name: Strings.sessionCopyName(name));
 
   Future<void> reorderSessions(List<String> orderedIds) =>
       _program.reorderSessions(orderedIds);

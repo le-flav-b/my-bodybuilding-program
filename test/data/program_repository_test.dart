@@ -148,6 +148,123 @@ void main() {
     expect(overview.nextSessionId, isNull);
   });
 
+  group('duplicateSession', () {
+    test('copies the plan right after the original, with new rows', () async {
+      final push = await env.program.createSession('Push');
+      final pull = await env.program.createSession('Pull');
+      final legs = await env.program.createSession('Legs');
+      await env.program.setNextSession(legs);
+      await env.program.savePlan(push, [
+        PlannedExercise(
+          exerciseId: bench,
+          restSeconds: 120,
+          sets: const [
+            SetTarget(reps: 12, load: 40, unitId: kgId),
+            SetTarget(reps: 10, load: 42.5, unitId: kgId),
+            SetTarget(isMax: true),
+          ],
+        ),
+        PlannedExercise(
+          exerciseId: row,
+          restSeconds: 60,
+          sets: const [
+            SetTarget(seconds: 45),
+            SetTarget(seconds: 30, load: 5, unitId: kgId),
+          ],
+        ),
+      ]);
+      // A removed exercise and a removed set must not come back in the copy.
+      await env.program.savePlan(push, [
+        PlannedExercise(
+          exerciseId: bench,
+          restSeconds: 120,
+          sets: const [
+            SetTarget(reps: 12, load: 40, unitId: kgId),
+            SetTarget(reps: 10, load: 42.5, unitId: kgId),
+          ],
+        ),
+      ]);
+      await env.program.savePlan(push, [
+        PlannedExercise(
+          exerciseId: bench,
+          restSeconds: 120,
+          sets: const [
+            SetTarget(reps: 12, load: 40, unitId: kgId),
+            SetTarget(reps: 10, load: 42.5, unitId: kgId),
+          ],
+        ),
+        planOf(row, count: 2),
+      ]);
+      env.clock.advance(const Duration(minutes: 5));
+
+      final copy = await env.program.duplicateSession(
+        push,
+        name: 'Push (copy)',
+      );
+
+      final overview = await env.program.getOverview();
+      expect(overview.sessionIds, [push, copy, pull, legs]);
+      expect(overview.sessions.map((s) => s.session.position), [0, 1, 2, 3]);
+      expect(overview.sessions[1].session.name, 'Push (copy)');
+      // The pointer doesn't move.
+      expect(overview.nextSessionId, legs);
+
+      final original = (await env.program.getSessionPlan(push))!;
+      final duplicate = (await env.program.getSessionPlan(copy))!;
+      expect(duplicate.toPlan(), original.toPlan());
+      expect(duplicate.exercises.map((e) => e.position), [0, 1]);
+      final originalIds = {
+        for (final e in original.exercises) e.id,
+        for (final e in original.exercises)
+          for (final s in e.sets) s.id,
+      };
+      for (final e in duplicate.exercises) {
+        expect(originalIds, isNot(contains(e.id)));
+        for (final s in e.sets) {
+          expect(originalIds, isNot(contains(s.id)));
+        }
+      }
+    });
+
+    test('writes the sync columns on every new row', () async {
+      final push = await env.program.createSession('Push');
+      await env.program.savePlan(push, [planOf(bench, load: 40)]);
+      env.clock.advance(const Duration(hours: 1));
+      final copy = await env.program.duplicateSession(push, name: 'Copy');
+      final now = env.clock.now;
+
+      final session = await (env.db.select(
+        env.db.sessions,
+      )..where((t) => t.id.equals(copy))).getSingle();
+      expect(session.createdAt, now);
+      expect(session.updatedAt, now);
+      expect(session.deletedAt, isNull);
+      expect(session.dirty, isTrue);
+
+      final exercise = await (env.db.select(
+        env.db.sessionExercises,
+      )..where((t) => t.sessionId.equals(copy))).getSingle();
+      expect(exercise.createdAt, now);
+      expect(exercise.dirty, isTrue);
+      final sets = await (env.db.select(
+        env.db.plannedSets,
+      )..where((t) => t.sessionExerciseId.equals(exercise.id))).get();
+      expect(sets, hasLength(3));
+      expect(sets.every((s) => s.createdAt == now && s.dirty), isTrue);
+      expect(sets.every((s) => s.deletedAt == null), isTrue);
+    });
+
+    test('a copy of the last session goes to the end of the loop', () async {
+      final push = await env.program.createSession('Push');
+      final pull = await env.program.createSession('Pull');
+      final copy = await env.program.duplicateSession(pull, name: 'Pull 2');
+      final overview = await env.program.getOverview();
+      expect(overview.sessionIds, [push, pull, copy]);
+      expect(overview.nextSessionId, push);
+      expect((await env.program.getSessionPlan(copy))!.exercises, isEmpty);
+    });
+  });
+
   test('several watchers follow their own tables at the same time', () async {
     // Regression: watchers used to share one cached stream, so only the
     // first one's tables triggered updates.

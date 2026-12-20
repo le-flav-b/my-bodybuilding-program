@@ -9,6 +9,7 @@ import 'package:my_bodybuilding_program/app/widgets/empty_state.dart';
 import 'package:my_bodybuilding_program/app/widgets/exercise_image.dart';
 import 'package:my_bodybuilding_program/features/catalogue/domain/catalogue.dart';
 import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogue_providers.dart';
+import 'package:my_bodybuilding_program/features/workout/presentation/up_next_sheet.dart';
 
 /// Search field, muscle and equipment filter chips and the matching
 /// exercises grouped by movement: the body shared by the catalogue screen
@@ -17,6 +18,7 @@ class CatalogueList extends ConsumerStatefulWidget {
   const new({
     required this.onExerciseTap,
     required this.onCreate,
+    this.onExercisePreview,
     this.showArchivedToggle = true,
     this.initialMuscleIds = const {},
     this.excludeExerciseIds = const {},
@@ -31,6 +33,9 @@ class CatalogueList extends ConsumerStatefulWidget {
 
   /// Opens the create screen, with the search text as a suggested name.
   final ValueChanged<String> onCreate;
+
+  /// When set, each row ends with the eye that previews the exercise.
+  final ValueChanged<Exercise>? onExercisePreview;
   final bool showArchivedToggle;
   final Set<String> initialMuscleIds;
   final Set<String> excludeExerciseIds;
@@ -152,6 +157,9 @@ class _CatalogueListState extends ConsumerState<CatalogueList> {
                       thumbSize: widget.thumbSize,
                       trailingChevron: widget.trailingChevron,
                       onTap: () => widget.onExerciseTap(exercise),
+                      onPreview: widget.onExercisePreview == null
+                          ? null
+                          : () => widget.onExercisePreview!(exercise),
                     ),
                     final Object title => _GroupHeader(
                       '$title',
@@ -248,6 +256,7 @@ class CatalogueRow extends ConsumerWidget {
   const new({
     required this.exercise,
     required this.onTap,
+    this.onPreview,
     this.thumbSize = 64,
     this.trailingChevron = true,
     super.key,
@@ -255,6 +264,9 @@ class CatalogueRow extends ConsumerWidget {
 
   final Exercise exercise;
   final VoidCallback onTap;
+
+  /// Opens the exercise sheet (the eye at the end of the row).
+  final VoidCallback? onPreview;
   final double thumbSize;
   final bool trailingChevron;
 
@@ -296,6 +308,8 @@ class CatalogueRow extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (onPreview case final preview?)
+                ExercisePreviewButton(onPressed: preview),
               if (trailingChevron)
                 Icon(
                   Symbols.chevron_right_rounded,

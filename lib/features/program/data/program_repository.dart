@@ -119,6 +119,72 @@ class ProgramRepository {
     });
   }
 
+  /// Copies a session as [name], right after the original in the loop: same
+  /// exercises in the same order, planned sets (targets, loads, units) and
+  /// rest times, all with new ids. The next-session pointer is unchanged.
+  /// Returns the copy's id.
+  Future<String> duplicateSession(
+    String sessionId, {
+    required String name,
+  }) async {
+    final copyId = _newId();
+    final now = _clock();
+    await _db.transaction(() async {
+      final ids = await _sessionIds();
+      final index = ids.indexOf(sessionId);
+      if (index < 0) throw StateError('Unknown session $sessionId');
+      final exercises = await _db.planDao.exercisesOfSession(
+        sessionId: sessionId,
+      );
+      final sets = await _db.planDao.setsOfExercises([
+        for (final e in exercises) e.id,
+      ]);
+      await _db.planDao.insertSynced(
+        _db.sessions,
+        SessionsCompanion(
+          id: Value(copyId),
+          programId: const Value(FixedIds.program),
+          name: Value(name.trim()),
+          position: Value(index + 1),
+        ),
+        now,
+      );
+      for (final e in exercises) {
+        final rowId = _newId();
+        await _db.planDao.insertSynced(
+          _db.sessionExercises,
+          SessionExercisesCompanion(
+            id: Value(rowId),
+            sessionId: Value(copyId),
+            exerciseId: Value(e.exerciseId),
+            position: Value(e.position),
+            restSeconds: Value(e.restSeconds),
+          ),
+          now,
+        );
+        for (final s in sets) {
+          if (s.sessionExerciseId != e.id) continue;
+          await _db.planDao.insertSynced(
+            _db.plannedSets,
+            PlannedSetsCompanion(
+              id: Value(_newId()),
+              sessionExerciseId: Value(rowId),
+              position: Value(s.position),
+              targetReps: Value(s.targetReps),
+              targetSeconds: Value(s.targetSeconds),
+              isMax: Value(s.isMax),
+              load: Value(s.load),
+              unitId: Value(s.unitId),
+            ),
+            now,
+          );
+        }
+      }
+      await _writeOrder([...ids]..insert(index + 1, copyId), now);
+    });
+    return copyId;
+  }
+
   /// Sets the order of the loop.
   Future<void> reorderSessions(List<String> orderedIds) =>
       _db.transaction(() => _writeOrder(orderedIds, _clock()));

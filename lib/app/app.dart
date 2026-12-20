@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_bodybuilding_program/app/bootstrap.dart';
@@ -12,6 +13,12 @@ import 'package:my_bodybuilding_program/features/workout/presentation/workout_ru
 /// Root widget: theme (light/dark from the design tokens) and router.
 class App extends ConsumerWidget {
   const new({super.key});
+
+  /// The only orientation the app allows (portrait, v1.0.7), set before
+  /// `runApp` in `main.dart`.
+  static const List<DeviceOrientation> orientations = [
+    DeviceOrientation.portraitUp,
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
