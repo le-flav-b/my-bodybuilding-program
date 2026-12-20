@@ -114,7 +114,7 @@ void main() {
   });
 
   group('Exercise preview', () {
-    testWidgets('the eye in the session editor opens the sheet with the '
+    testWidgets('the eye in the session editor opens the sheet, without '
         'planned sets', (tester) async {
       await start(tester);
       await go(tester, Routes.session(demo.pushId));
@@ -132,16 +132,10 @@ void main() {
         inPreview(find.text(Strings.formCues.toUpperCase())),
         findsOneWidget,
       );
-      expect(
-        inPreview(find.text(Strings.plannedSets.toUpperCase())),
-        findsOneWidget,
-      );
-      expect(inPreview(find.text(Strings.setLabel(4))), findsOneWidget);
-      expect(inPreview(find.text('10 × 40 kg')), findsNWidgets(4));
-      expect(
-        inPreview(find.text(Strings.restBetweenSetsOf('2:00'))),
-        findsOneWidget,
-      );
+      // No planned-sets section (removed in 1.0.7+16): the card shows them.
+      expect(inPreview(find.text('PLANNED SETS')), findsNothing);
+      expect(inPreview(find.textContaining('40 kg')), findsNothing);
+      expect(inPreview(find.textContaining('between sets')), findsNothing);
       expect(
         inPreview(find.text('Bench 3rd hole, feet flat, grip on the rings.')),
         findsOneWidget,
@@ -149,13 +143,12 @@ void main() {
       // No rest timer outside a workout.
       expect(inPreview(find.text(Strings.skip)), findsNothing);
 
-      // A pyramid in a custom unit.
+      // Each eye opens its own exercise.
       Navigator.of(tester.element(find.byType(ExercisePreviewSheet))).pop();
       await app.settle(tester);
       await tapAndSettle(tester, eyes.at(3));
       expect(inPreview(find.text('Lying leg curl')), findsOneWidget);
-      expect(inPreview(find.text('12 × 5 level')), findsOneWidget);
-      expect(inPreview(find.text('8 × 7 level')), findsOneWidget);
+      expect(inPreview(find.textContaining('level')), findsNothing);
     });
 
     testWidgets('the eye in the picker opens the sheet over it; the picker '
@@ -183,10 +176,7 @@ void main() {
       expect(inPreview(find.text('Hip thrust')), findsOneWidget);
       expect(inPreview(find.textContaining('Upper back on a bench')), findsOne);
       expect(inPreview(find.text(Strings.addSetupNote)), findsOneWidget);
-      expect(
-        inPreview(find.text(Strings.plannedSets.toUpperCase())),
-        findsNothing,
-      );
+      expect(inPreview(find.text('PLANNED SETS')), findsNothing);
       // Nothing was picked: the picker is still open below the sheet.
       expect(find.byType(CatalogueList), findsOneWidget);
       expect(

@@ -11,8 +11,6 @@ import 'package:my_bodybuilding_program/app/widgets/alternating_exercise_images.
 import 'package:my_bodybuilding_program/app/widgets/common.dart';
 import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogue_providers.dart';
 import 'package:my_bodybuilding_program/features/program/domain/plan_format.dart';
-import 'package:my_bodybuilding_program/features/program/domain/set_target.dart';
-import 'package:my_bodybuilding_program/features/settings/presentation/units_providers.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout_clock.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_parts.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/workout_controller.dart';
@@ -30,19 +28,16 @@ Future<void> showUpNextSheet(BuildContext context, String workoutExerciseId) =>
     );
 
 /// Opens the same sheet for a catalogue exercise (session editor, exercise
-/// picker), over whatever is on screen. [plan] adds its planned sets and
-/// rest time.
+/// picker), over whatever is on screen.
 Future<void> showExercisePreviewSheet(
   BuildContext context,
-  String exerciseId, {
-  PlannedExercise? plan,
-}) => showModalBottomSheet<void>(
+  String exerciseId,
+) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (context) =>
-      ExercisePreviewSheet(exerciseId: exerciseId, plan: plan),
+  builder: (context) => ExercisePreviewSheet(exerciseId: exerciseId),
 );
 
 /// The next exercise to prepare during the rest: a compact countdown (still
@@ -101,18 +96,15 @@ class _UpNextSheetState extends ConsumerState<UpNextSheet> {
   }
 }
 
-/// The exercise sheet for a catalogue exercise, with its planned sets when
-/// [plan] is given.
+/// The exercise sheet for a catalogue exercise.
 class ExercisePreviewSheet extends StatelessWidget {
-  const new({required this.exerciseId, this.plan, super.key});
+  const new({required this.exerciseId, super.key});
 
   final String exerciseId;
-  final PlannedExercise? plan;
 
   @override
-  Widget build(BuildContext context) => _SheetFrame(
-    child: ExerciseSheetBody(exerciseId: exerciseId, plan: plan),
-  );
+  Widget build(BuildContext context) =>
+      _SheetFrame(child: ExerciseSheetBody(exerciseId: exerciseId));
 }
 
 /// At most 85 % of the screen height: an optional fixed [top] and the
@@ -151,13 +143,11 @@ class _SheetFrame extends StatelessWidget {
 
 /// What the sheet says about an exercise: name, muscles, the images
 /// alternating (side by side with reduce motion, one image still), form
-/// cues, the planned sets with the rest time (when [plan] is given) and my
-/// setup note (editable).
+/// cues and my setup note (editable).
 class ExerciseSheetBody extends ConsumerWidget {
-  const new({required this.exerciseId, this.plan, super.key});
+  const new({required this.exerciseId, super.key});
 
   final String exerciseId;
-  final PlannedExercise? plan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -165,7 +155,6 @@ class ExerciseSheetBody extends ConsumerWidget {
     final info = ref.watch(exerciseProvider(exerciseId));
     final muscles = ref.watch(exerciseMuscleNamesProvider(exerciseId));
     final cues = (info?.description ?? '').trim();
-    final planned = plan;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -188,69 +177,7 @@ class ExerciseSheetBody extends ConsumerWidget {
           Text(cues, style: context.text.bodyMedium),
           const SizedBox(height: AppSpacing.md),
         ],
-        if (planned != null) ...[
-          _PlannedSets(plan: planned),
-          const SizedBox(height: AppSpacing.md),
-        ],
         SetupNoteStrip(exerciseId: exerciseId),
-      ],
-    );
-  }
-}
-
-/// "PLANNED SETS", one line per set ("Set 1 … 10 × 40 kg") and the rest.
-class _PlannedSets extends ConsumerWidget {
-  const new({required this.plan});
-
-  final PlannedExercise plan;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
-    final units = ref.watch(unitLookupProvider);
-    final style = context.text.bodyLarge!.copyWith(
-      fontFeatures: AppTheme.tabular,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Overline(Strings.plannedSets, color: colors.onSurfaceVariant),
-        const SizedBox(height: AppSpacing.xs),
-        for (final (i, target) in plan.sets.indexed)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    Strings.setLabel(i + 1),
-                    style: context.text.bodyLarge!.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                Text(
-                  PlanFormat.set(
-                    reps: target.reps,
-                    seconds: target.seconds,
-                    loadValue: target.load,
-                    unitId: target.unitId,
-                    units: units,
-                    isMax: target.isMax,
-                  ),
-                  style: style.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          Strings.restBetweenSetsOf(PlanFormat.clock(plan.restSeconds)),
-          style: context.text.bodyMedium!.copyWith(
-            color: colors.onSurfaceVariant,
-            fontFeatures: AppTheme.tabular,
-          ),
-        ),
       ],
     );
   }

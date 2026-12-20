@@ -361,11 +361,7 @@ class _ExerciseCard extends ConsumerWidget {
               ),
               ExercisePreviewButton(
                 onPressed: () => unawaited(
-                  showExercisePreviewSheet(
-                    context,
-                    exercise.exerciseId,
-                    plan: exercise,
-                  ),
+                  showExercisePreviewSheet(context, exercise.exerciseId),
                 ),
               ),
               IconButton(
