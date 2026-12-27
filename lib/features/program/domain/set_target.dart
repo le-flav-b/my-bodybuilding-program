@@ -26,6 +26,10 @@ abstract class SetTarget with _$SetTarget {
 
   bool get hasLoad => load != null;
 
+  /// Aims for something: reps, a time or the max. False for a set of a free
+  /// workout on an exercise never done before.
+  bool get hasGoal => isMax || reps != null || seconds != null;
+
   /// Same reps/time goal, ignoring the load.
   bool sameGoal(SetTarget other) =>
       reps == other.reps && seconds == other.seconds && isMax == other.isMax;

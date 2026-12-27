@@ -1,3 +1,4 @@
+import 'package:my_bodybuilding_program/app/strings.dart';
 import 'package:my_bodybuilding_program/core/notifications/workout_notifier.dart';
 import 'package:my_bodybuilding_program/features/catalogue/data/catalogue_repository.dart';
 import 'package:my_bodybuilding_program/features/catalogue/domain/catalogue.dart';
@@ -8,7 +9,9 @@ import 'package:my_bodybuilding_program/features/progress/data/history_repositor
 import 'package:my_bodybuilding_program/features/progress/domain/bests.dart';
 import 'package:my_bodybuilding_program/features/progress/domain/last_time.dart';
 import 'package:my_bodybuilding_program/features/progress/domain/logged_set.dart';
+import 'package:my_bodybuilding_program/features/settings/data/settings_repository.dart';
 import 'package:my_bodybuilding_program/features/workout/data/workout_repository.dart';
+import 'package:my_bodybuilding_program/features/workout/domain/free_workout.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/match_load.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/plan_diff.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
@@ -22,9 +25,6 @@ class WorkoutController {
   new(this._ref);
 
   final Ref _ref;
-
-  /// Name given to a workout that is not started from a session.
-  static const String emptyWorkoutName = 'Empty workout';
 
   WorkoutRepository get _workouts => _ref.read(workoutRepositoryProvider);
   HistoryRepository get _history => _ref.read(historyRepositoryProvider);
@@ -45,11 +45,12 @@ class WorkoutController {
     );
   }
 
-  /// Starts a workout with no exercises; it never moves the program pointer.
-  Future<String> startEmpty() async {
+  /// Starts a free workout: no session, no exercises yet. It never moves
+  /// the program pointer.
+  Future<String> startFree() async {
     await _ref.read(workoutNotificationsProvider).requestPermission();
     return await _workouts.startWorkout(
-      sessionName: emptyWorkoutName,
+      sessionName: Strings.freeWorkout,
       exercises: const [],
     );
   }
@@ -136,13 +137,44 @@ class WorkoutController {
   Future<void> reorder(String workoutId, List<String> orderedIds) =>
       _workouts.reorderExercises(workoutId, orderedIds);
 
-  /// Adds [exercise] at the end with the default plan. Returns its row id.
+  /// Adds [exercise] at the end and shows it when nothing else is left to
+  /// do. Returns its row id.
+  ///
+  /// In a session workout it starts with the default plan; in a free one
+  /// with a single set, as done last time.
   Future<String> addExercise(String workoutId, Exercise exercise) async {
+    final before = await _workouts.getWorkout(workoutId);
+    final isFree = before?.workout.isFree ?? false;
+    final id = await _workouts.addExercise(
+      workoutId,
+      isFree ? await _freePlanFor(exercise) : await _sessionPlanFor(exercise),
+    );
+    // The rest of a free workout goes on; the player moves when it ends.
+    final keepRest = isFree && (before?.workout.isResting ?? false);
+    if (before?.firstUnfinished == null && !keepRest) {
+      await goTo(workoutId, id);
+    }
+    return id;
+  }
+
+  Future<PlannedExercise> _freePlanFor(Exercise exercise) async {
+    final settings = await _ref.read(settingsRepositoryProvider).getSettings();
+    final last = LastTime.sets(
+      await _history.getLoggedSets(exerciseId: exercise.id),
+    );
+    return PlannedExercise(
+      exerciseId: exercise.id,
+      restSeconds: settings.defaultRestSeconds,
+      sets: [FreeWorkout.firstSet(exercise.measure, last)],
+    );
+  }
+
+  Future<PlannedExercise> _sessionPlanFor(Exercise exercise) async {
     final plan = await _ref
         .read(programControllerProvider)
         .defaultPlanFor(exercise);
     final sets = await _targetsFor(plan.sets, exercise, exercise.measure);
-    return await _workouts.addExercise(workoutId, plan.copyWith(sets: sets));
+    return plan.copyWith(sets: sets);
   }
 
   /// Swaps [current] for [replacement]; logged sets stay on [current].
@@ -197,6 +229,23 @@ class WorkoutController {
         set.id,
         set.target.copyWith(load: offer.load, unitId: offer.unitId),
       );
+
+  /// Names a free workout; an empty [name] is back to "Free workout".
+  Future<void> setWorkoutName(String workoutId, String name) =>
+      _workouts.setWorkoutName(workoutId, _nameOr(name));
+
+  /// "Save as a new session": the sets as done, at the end of the program.
+  /// Returns the session's name.
+  Future<String> saveAsSession(WorkoutDetail detail, String name) async {
+    final sessionName = _nameOr(name);
+    await _ref
+        .read(programControllerProvider)
+        .createSession(sessionName, plan: FreeWorkout.sessionPlan(detail));
+    return sessionName;
+  }
+
+  String _nameOr(String name) =>
+      name.trim().isEmpty ? Strings.freeWorkout : name.trim();
 
   Future<void> setWorkoutNotes(String workoutId, String notes) =>
       _workouts.setWorkoutNotes(workoutId, notes);

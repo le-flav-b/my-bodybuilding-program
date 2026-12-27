@@ -11,6 +11,7 @@ import 'package:my_bodybuilding_program/app/theme/app_theme.dart';
 import 'package:my_bodybuilding_program/app/theme/app_tokens.dart';
 import 'package:my_bodybuilding_program/app/widgets/big_button.dart';
 import 'package:my_bodybuilding_program/app/widgets/common.dart';
+import 'package:my_bodybuilding_program/app/widgets/dialogs.dart';
 import 'package:my_bodybuilding_program/core/utils/date_text.dart';
 import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogue_providers.dart';
 import 'package:my_bodybuilding_program/features/program/domain/plan_format.dart';
@@ -18,6 +19,7 @@ import 'package:my_bodybuilding_program/features/program/presentation/program_pr
 import 'package:my_bodybuilding_program/features/progress/domain/bests.dart';
 import 'package:my_bodybuilding_program/features/progress/presentation/history_providers.dart';
 import 'package:my_bodybuilding_program/features/settings/presentation/units_providers.dart';
+import 'package:my_bodybuilding_program/features/workout/domain/free_workout.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout_clock.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_widgets.dart';
@@ -27,7 +29,9 @@ import 'package:my_bodybuilding_program/features/workout/presentation/workout_fl
 import 'package:my_bodybuilding_program/features/workout/presentation/workout_providers.dart';
 
 /// After Finish: "Update the program?" first when the plan changed, then
-/// duration, sets, exercises, new records, a note and the next session.
+/// duration, sets, exercises, new records, a note and the next session. A
+/// free workout has a name to edit and "Save as a new session" instead of
+/// the question.
 class WorkoutSummaryScreen extends ConsumerStatefulWidget {
   const new({required this.workoutId, super.key});
 
@@ -44,10 +48,18 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
   bool _noteLoaded = false;
   Timer? _saveNote;
 
+  // Free workout only.
+  final TextEditingController _name = TextEditingController();
+  bool _nameLoaded = false;
+  bool _savedAsSession = false;
+  Timer? _saveName;
+
   @override
   void dispose() {
     _saveNote?.cancel();
     _note.dispose();
+    _saveName?.cancel();
+    _name.dispose();
     super.dispose();
   }
 
@@ -62,11 +74,57 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
     });
   }
 
+  void _onNameChanged(String text) {
+    _saveName?.cancel();
+    _saveName = Timer(const Duration(milliseconds: 600), () {
+      unawaited(
+        ref
+            .read(workoutControllerProvider)
+            .setWorkoutName(widget.workoutId, text),
+      );
+    });
+  }
+
+  /// "Free workout · Chest, Triceps", once the catalogue is loaded; a
+  /// workout that already has another name keeps it.
+  void _loadName(WorkoutDetail detail) {
+    if (_nameLoaded) return;
+    if (!ref.watch(exercisesProvider).hasValue ||
+        !ref.watch(musclesProvider).hasValue) {
+      return;
+    }
+    _nameLoaded = true;
+    if (detail.workout.sessionName != Strings.freeWorkout) {
+      _name.text = detail.workout.sessionName;
+      return;
+    }
+    final muscles = ref.read(musclesByIdProvider);
+    _name.text = Strings.freeWorkoutName([
+      for (final id in FreeWorkout.workedMuscleIds(
+        detail,
+        ref.read(exercisesByIdProvider),
+      ))
+        if (muscles[id] case final muscle?) muscle.name,
+    ]);
+  }
+
+  Future<void> _saveAsSession(WorkoutDetail detail) async {
+    if (_savedAsSession) return;
+    setState(() => _savedAsSession = true);
+    final name = await ref
+        .read(workoutControllerProvider)
+        .saveAsSession(detail, _name.text);
+    if (mounted) showAppSnackBar(context, Strings.addedToProgram(name));
+  }
+
   Future<void> _done() async {
     _saveNote?.cancel();
-    await ref
-        .read(workoutControllerProvider)
-        .setWorkoutNotes(widget.workoutId, _note.text.trim());
+    _saveName?.cancel();
+    final controller = ref.read(workoutControllerProvider);
+    await controller.setWorkoutNotes(widget.workoutId, _note.text.trim());
+    if (_nameLoaded) {
+      await controller.setWorkoutName(widget.workoutId, _name.text);
+    }
     if (mounted) context.go(Routes.today);
   }
 
@@ -86,7 +144,12 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final detail = ref.watch(workoutDetailProvider(widget.workoutId)).value;
-    if (detail == null) return const Scaffold();
+    // Finishing from the list view: the first value can be the one from when
+    // the list covered the player (its providers were paused). The question
+    // and the suggested name need the finished workout.
+    if (detail == null || detail.workout.status != WorkoutStatus.completed) {
+      return const Scaffold();
+    }
     if (!_asked) {
       _asked = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -99,6 +162,7 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
     }
     final colors = context.colors;
     final workout = detail.workout;
+    if (workout.isFree) _loadName(detail);
     final records = Bests.ofWorkout(
       workoutRecordEvents(
         detail,
@@ -157,7 +221,8 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                workout.sessionName,
+                // The name is in its own field below.
+                workout.isFree ? Strings.freeWorkout : workout.sessionName,
                 textAlign: TextAlign.center,
                 style: context.text.headlineLarge,
               ),
@@ -197,6 +262,36 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 for (final r in records) _RecordCard(event: r),
+              ],
+              if (workout.isFree) ...[
+                const SizedBox(height: AppSpacing.xl),
+                TextField(
+                  controller: _name,
+                  onChanged: _onNameChanged,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: Strings.workoutName,
+                    hintText: Strings.freeWorkout,
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton.icon(
+                  style: AppTheme.tonal(colors),
+                  onPressed: _savedAsSession
+                      ? null
+                      : () => unawaited(_saveAsSession(detail)),
+                  icon: Icon(
+                    _savedAsSession
+                        ? Symbols.check_rounded
+                        : Symbols.add_rounded,
+                  ),
+                  label: Text(
+                    _savedAsSession
+                        ? Strings.savedAsSession
+                        : Strings.saveAsSession,
+                  ),
+                ),
               ],
               const SizedBox(height: AppSpacing.lg),
               TextField(

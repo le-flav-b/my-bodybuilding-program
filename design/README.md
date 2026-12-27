@@ -1,6 +1,6 @@
 # Design: My Bodybuilding Program
 
-Approved design (design session, 2026-11-15; v1.0.1 changes: manual personal records, "Bests" naming, no empty-state art, new app icon; v1.0.4: Settings › Reminders, `repeat` icon on Program's empty state; v1.0.7: portrait only, Duplicate session, exercise preview sheet in the session editor and the picker). **This folder is what app sessions read.** Figma mirrors it for viewing only (refreshed for v1.0.6 on 2026-12-17 with the screenshots below; see [`figma.md`](figma.md)).
+Approved design (design session, 2026-11-15; v1.0.1 changes: manual personal records, "Bests" naming, no empty-state art, new app icon; v1.0.4: Settings › Reminders, `repeat` icon on Program's empty state; v1.0.7: portrait only, Duplicate session, exercise preview sheet in the session editor and the picker; v1.0.9: Free workout, designed in the app). **This folder is what app sessions read.** Figma mirrors it for viewing only (refreshed for v1.0.6 on 2026-12-17 with the screenshots below; see [`figma.md`](figma.md)).
 
 Since v1.0.1, "PR" means only a personal record logged by hand; the records computed from the training sets are called **Bests**. The HTML previews and the component sheets still show the v1.0 labels ("New record", "PR" chips); where they differ, this file and the app screenshots in `screens/` win.
 
@@ -9,7 +9,7 @@ Since v1.0.1, "PR" means only a personal record logged by hand; the records comp
 | Tokens (colours light/dark, type, spacing, radius, sizes) | [`tokens.json`](tokens.json) |
 | HTML source of every sheet and screen, light + dark | [`preview/index.html`](preview/index.html) |
 | Clickable prototype (all flows) | [`preview/prototype.html`](preview/prototype.html) |
-| Screenshots of the **current app** (v1.0.7), `<screen>_<state>_<theme>.png`, listed in [§ 6](#6-screenshots-of-the-current-app) | [`screens/`](screens/) |
+| Screenshots of the **current app** (v1.0.9), `<screen>_<state>_<theme>.png`, listed in [§ 6](#6-screenshots-of-the-current-app) | [`screens/`](screens/) |
 | Design-session sheets (v1.0 design, 2026-11-15): `foundations.png`, `components_1..4.png`; v2 cloud backup design: `settings_cloud-*` | [`screens/`](screens/) |
 | What is in Figma and what is left there | [`figma.md`](figma.md) |
 
@@ -67,7 +67,8 @@ See `screens/components_1..4.png` and `preview/components-*.html`.
 |---|---|
 | **Bottom nav** | M3 `NavigationBar`, 80 high, `surfaceContainer`. 4 destinations: Today `today`, Program `fitness_center`, Progress `monitoring`, Profile `person`. Labels always shown; active = filled icon in a 64×32 `primaryContainer` pill. Hidden during the workout. |
 | **Buttons** | Filled / tonal / outlined / text, 48 high, pill. Big = 64 high. Destructive = `error` text button. Icon button 48. Extended FAB 56, radius 16, `primaryContainer`. |
-| **Session card** (Today) | `surfaceContainer`, radius 28, padding 20. Overline "Next session · n of N" (primary), name `headlineMedium`, meta row (exercises, ~duration, last done) with 18 px icons, up to 5 thumbnails 48×48 (radius 8) + "+n", big Start, row of 3 text buttons: Other session · Empty · Skip. |
+| **Session card** (Today) | `surfaceContainer`, radius 28, padding 20. Overline "Next session · n of N" (primary), name `headlineMedium`, meta row (exercises, ~duration, last done) with 18 px icons, up to 5 thumbnails 48×48 (radius 8) + "+n", big Start, row of 2 text buttons: Other session · Skip. |
+| **Free workout button** (Today, v1.0.9, `today_normal_*`, `today_empty_*`) | Tonal (`primaryContainer`), 56 high, full radius, filled `bolt` icon + "Free workout". Full width, 12 under the session card; at its own width under "Create your first session" on the empty state. Hidden while a workout is in progress (the Resume banner replaces it). |
 | **Session row** (Program, pick sheet) | ≥ 72 high, `surfaceContainerLow`, radius 16. Drag handle, number in a 32 circle, name + meta, `play_circle` icon button. Next session: `primaryContainer` + "Next" badge (primary pill, 20 high). |
 | **Exercise row** | ≥ 80 high. Start image 64 (on the surface), name `titleMedium`, planned sets `bodyMedium` ("4 × 10 · 40 kg", pyramid "12, 10, 8 · 5–7 level", time "3 × 0:45", "3 × max"), last time `bodySmall` with `history` icon. Variants: catalogue (muscles instead of sets, chevron), workout-list status (leading 28 status circle: done `success` ✓ / now `primary` ▶ with tinted row / to do outline ring / skipped grey + strike-through). |
 | **Set row** | Done: 24 circle `success` ✓, logged value, "last …" right; "Best" trophy chip if it beat a training best. Upcoming: grey number, target, last. **Current set card**: `surfaceContainer` radius 16, header (primary number, "Target …", "Last …"), two steppers, big **Done**. "Add set" text button below the list. **Match load** (v1.0.6, `player_match-load_*`): when the set before was done with another load than planned and this set still has that planned load (same unit, or bodyweight), a small pill "Use 42.5 kg" (28 high, `primaryContainer`, `south` arrow 16, `labelMedium`) sits at the end of the card's Target line when the line has room for it (`player_match-load-inline_*`), otherwise centred above the load box (`player_match-load_*`, e.g. when "Last …" fills the line); tap = this set's target takes that load (this workout only). Hidden once used or when I change this set's load. |
@@ -102,9 +103,9 @@ See `screens/components_1..4.png` and `preview/components-*.html`.
 Phone frame 412 × 915 dp. Status bar 24, gesture bar 24. Files: `screens/<screen>_<state>_<theme>.png`.
 
 ### Today (tab 1) · `preview/screens-today.html`
-- **Layout**: app bar with the logo (Kameron, `brand`) → date overline + "Last workout yesterday" → **session card** → **week card** ("This week · 2 / 3" + streak chip + week strip) → **last workout card** (history icon, "Pull A · yesterday", "52 min · 18 sets · 1 best", chevron → Workout detail).
-- **States**: `normal`; `after-workout` (next session advanced, week target reached); `in-progress` (Resume banner replaces the card, then an "Up next in Push A" card with the current exercise and set; tap banner → Player); `empty` (first launch: `fitness_center` icon in a 96 circle, "Welcome!", "Your program is a loop of sessions. Create the first one and this screen will always tell you what's next." (no example), big "Create your first session" → Session editor); `pick-session` (bottom sheet "Start another session", note that the pointer follows what you do, session rows with last done; play → Session preview).
-- Empty workout → Player with no exercises (list view opens with "Add exercise"). Skip → pointer moves, snackbar with Undo.
+- **Layout**: app bar with the logo (Kameron, `brand`) → date overline + "Last workout yesterday" → **session card** → **Free workout button** (v1.0.9) → **week card** ("This week · 2 / 3" + streak chip + week strip) → **last workout card** (history icon, "Pull A · yesterday", "52 min · 18 sets · 1 best", chevron → Workout detail).
+- **States**: `normal`; `after-workout` (next session advanced, week target reached); `in-progress` (Resume banner replaces the card and the Free workout button, then an "Up next in Push A" card with the current exercise and set; tap banner → Player); `empty` (first launch: `fitness_center` icon in a 96 circle, "Welcome!", "Your program is a loop of sessions. Create the first one and this screen will always tell you what's next." (no example), big "Create your first session" → Session editor, then the Free workout button); `pick-session` (bottom sheet "Start another session", note that the pointer follows what you do, session rows with last done; play → Session preview).
+- Free workout (v1.0.9) → straight to the Player, on its empty state (no preview, no list view). Skip → pointer moves, snackbar with Undo.
 
 ### Session preview · `screens-workout.html`
 Back, session name, edit (→ Session editor). Meta row. Info line "Changes here apply to this workout only." Exercise rows with drag handles (reorder; swipe/⋮: swap, remove, edit sets). "Add exercise". Sticky bottom bar with big **Start workout**.
@@ -116,6 +117,13 @@ Back, session name, edit (→ Session editor). Meta row. Info line "Changes here
 - **Time-based** (`player_timed`): compact exercise header (alternating 72 thumbnail), set chips (done value / "Set 2" current / upcoming), timer ring (lead-in → hold), big Stop, helper line. Before Start, the current set card shows Time stepper + Log / Start (see components 2).
 - **Best trophy** (`player_new-best`): overlay "New best" as in components.
 - **Paused** (`player_paused`): blurred surface over the player, 96 circle pause icon, "PAUSED", frozen elapsed time 72 sp, explanation + what's next, big Resume, Finish / Discard text buttons.
+- **Free workout** (v1.0.9): the same player, without a plan.
+  - Header: "Free workout" + elapsed time only (no "~left").
+  - **No exercise yet** (`player_free-empty`): icon empty state (`fitness_center`), "No exercises yet", "Add the exercises you want to do in this workout.", big **Add exercise** → exercise picker.
+  - **Set to do** (`player_free`): an added exercise has one set, pre-filled from last time ("Target 10 × 40 kg"), or "No target" when it was never done. Under the sets, two text buttons: Add set (copies the previous set as done) · Add exercise.
+  - **Resting** (`player_free-resting`): the rest always starts, also after the only set. Outlined Add set · Add exercise under the controls (under the next-up card when there is one).
+  - **Nothing left to do** (`player_free-next`): stays on the exercise (no "All sets are logged" screen) with big **Add set**, outlined Add exercise, text Finish workout.
+  - Footer "NEXT EXERCISE" only when another exercise is waiting.
 - Keep screen on (setting) applies here. Ongoing notification mirrors the rest countdown / "Paused".
 
 ### Workout list view · `screens-workout-2.html`
@@ -124,6 +132,7 @@ Back (to player), "Push A · exercises", "18:22 · 2 / 6 done", pause. Exercise 
 ### Workout summary · `screens-workout-2.html`
 1. If the plan changed: **Update the program?** dialog first (list of changes; skipped exercises are listed but stay in the program).
 2. Summary: "WORKOUT COMPLETE" overline, session name, date and time range; 3 tiles (Duration, Sets, Exercises x / y); "New bests · n" with best items (trophy circle, exercise · best type, value + "was …"); Workout note field; info line "Next session: Legs"; sticky big **Done** → Today.
+3. **Free workout** (v1.0.9, `summary_free`): never asks to update the program. Headline "Free workout". Above the note: "Workout name" field, pre-filled "Free workout · Chest, Triceps" (primary muscles of the exercises done; kept as the name in the history; empty → "Free workout"), and tonal full-width **Save as a new session** (`add`) → a session with that name at the end of the loop, snackbar "… added to the program"; the button then reads "Saved as a new session" (`check`, disabled).
 
 ### Program (tab 2) · `screens-program.html`
 Title "Program". "Exercises" entry card (→ catalogue, count). "SESSIONS · LOOP OF 3" + "Drag to reorder". Session rows (tap body → editor, play → preview). Loop note "After Legs, back to Pull A". Extended FAB "Add session" → name dialog (label "Session name", no example hint). No sessions: icon empty state (`repeat`, the loop arrows, since v1.0.4; `screens/program_empty_*`) with "Create your first session".
@@ -197,7 +206,7 @@ node design/preview/tools/build_proto.mjs                       # hotspots → p
 
 ## 6. Screenshots of the current app
 
-Rendered from the real app (v1.0.7) by `flutter test tool/screenshots/current_test.dart` (412 × 915 dp at 2×, real fonts, demo data from `test/helpers/demo_data.dart` and `workout_data.dart`; alternating exercise images show their **start** image). The suite writes to `build/screenshots/current/`; copy the PNGs here to refresh. Each state exists as `<screen>_<state>_light.png` and `_dark.png`: **56 states, 112 files**. The same images, in the same order, are on Figma's Screens & Prototype page.
+Rendered from the real app (v1.0.9) by `flutter test tool/screenshots/current_test.dart` (412 × 915 dp at 2×, real fonts, demo data from `test/helpers/demo_data.dart` and `workout_data.dart`; alternating exercise images show their **start** image). The suite writes to `build/screenshots/current/`; copy the PNGs here to refresh. Each state exists as `<screen>_<state>_light.png` and `_dark.png`: **61 states, 122 files**. The same images, in the same order, are on Figma's Screens & Prototype page.
 
 | Tab | File stem (`screens/<stem>_light.png` / `_dark.png`) | What it shows |
 |---|---|---|
@@ -216,11 +225,16 @@ Rendered from the real app (v1.0.7) by `flutter test tool/screenshots/current_te
 |  | `player_timed-ready` | Player · timed, ready |
 |  | `player_timed` | Player · timed, holding |
 |  | `player_paused` | Player · paused |
+|  | `player_free-empty` | Player · free workout, no exercise yet (v1.0.9) |
+|  | `player_free` | Player · free workout, set to do (v1.0.9) |
+|  | `player_free-resting` | Player · free workout, resting (v1.0.9) |
+|  | `player_free-next` | Player · free workout, nothing left to do (v1.0.9) |
 |  | `workout-list_default` | Workout list |
 |  | `workout-list_menu` | Workout list · exercise menu |
 |  | `workout-list_swap` | Workout list · swap picker |
 |  | `summary_update-prompt` | Summary · Update the program? |
 |  | `summary_default` | Summary |
+|  | `summary_free` | Summary · free workout (v1.0.9) |
 | Program | `program_default` | Program |
 |  | `program_empty` | Program · empty |
 |  | `session-editor_default` | Session editor |

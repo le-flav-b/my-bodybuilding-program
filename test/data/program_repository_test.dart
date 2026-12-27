@@ -35,6 +35,26 @@ void main() {
     expect(overview.nextSession!.session.name, 'Push');
   });
 
+  test('a session created with a plan goes last, the next one stays', () async {
+    final push = await env.program.createSession('Push');
+    final pull = await env.program.createSession('Pull');
+    final free = await env.program.createSession(
+      'Free workout · Chest',
+      plan: [planOf(bench, count: 2, load: 40), planOf(row, count: 1)],
+    );
+    final overview = await env.program.getOverview();
+    expect(overview.sessionIds, [push, pull, free]);
+    expect(overview.nextSessionId, push);
+    final plan = (await env.program.getSessionPlan(free))!;
+    expect(plan.session.name, 'Free workout · Chest');
+    expect(plan.exercises.map((e) => e.exerciseId), [bench, row]);
+    expect(plan.exercises.first.restSeconds, 90);
+    expect(
+      plan.exercises.first.sets.map((s) => s.target),
+      sets(2, const SetTarget(reps: 10, load: 40, unitId: kgId)),
+    );
+  });
+
   test('saves and reads back a plan with per-set targets', () async {
     final push = await env.program.createSession('Push');
     await env.program.savePlan(push, [

@@ -568,8 +568,8 @@ Future<void> swapExerciseFlow(
   await ref.read(workoutControllerProvider).swap(exercise, picked);
 }
 
-/// Adds an exercise at the end of the workout and makes it current when
-/// nothing else is left to do.
+/// Adds an exercise at the end of the workout (the player shows it when
+/// nothing else is left to do).
 Future<void> addExerciseFlow(
   BuildContext context,
   WidgetRef ref,
@@ -577,11 +577,9 @@ Future<void> addExerciseFlow(
 ) async {
   final picked = await showExercisePicker(context);
   if (picked == null) return;
-  final controller = ref.read(workoutControllerProvider);
-  final id = await controller.addExercise(detail.workout.id, picked);
-  if (detail.firstUnfinished == null) {
-    await controller.goTo(detail.workout.id, id);
-  }
+  await ref
+      .read(workoutControllerProvider)
+      .addExercise(detail.workout.id, picked);
 }
 
 /// "Change unit": the remaining sets of [exercise] switch unit.

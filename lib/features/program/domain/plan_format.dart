@@ -7,6 +7,7 @@ typedef UnitLookup = LoadUnit? Function(String unitId);
 /// Text forms of sets, loads and durations shared by the whole app.
 abstract final class PlanFormat {
   static const String max = 'max';
+  static const String noTarget = 'no target';
   static const String bodyweight = 'Body';
   static const String times = '×';
   static const String dot = '·';
@@ -28,12 +29,12 @@ abstract final class PlanFormat {
     return '${minutes ~/ 60} h ${(minutes % 60).toString().padLeft(2, '0')}';
   }
 
-  /// The reps/time part of a target: "10", "0:45" or "max".
+  /// The reps/time part of a target: "10", "0:45", "max" or "no target".
   static String goal(SetTarget target) {
     if (target.isMax) return max;
     if (target.seconds case final s?) return clock(s);
     if (target.reps case final r?) return '$r';
-    return max;
+    return noTarget;
   }
 
   /// A load with its unit ("42.5 kg", "−10 kg", "5 level"), or null when
@@ -55,9 +56,11 @@ abstract final class PlanFormat {
     required UnitLookup units,
     bool isMax = false,
   }) {
-    final value = goal(SetTarget(reps: reps, seconds: seconds, isMax: isMax));
+    final target = SetTarget(reps: reps, seconds: seconds, isMax: isMax);
+    final value = goal(target);
     final loadText = load(loadValue, unitId, units);
     if (loadText == null) return value;
+    if (!target.hasGoal) return loadText;
     return seconds != null && reps == null
         ? '$value $dot $loadText'
         : '$value $times $loadText';
@@ -65,12 +68,14 @@ abstract final class PlanFormat {
 
   /// One-line summary of the planned sets of an exercise:
   /// "4 × 10 · 40 kg", pyramid "12, 10, 8 · 5–7 level", "3 × 0:45",
-  /// "3 × max".
+  /// "3 × max", "1 set" when nothing is aimed for.
   static String summary(List<SetTarget> sets, UnitLookup units) {
     if (sets.isEmpty) return 'No sets';
     final goals = [for (final s in sets) goal(s)];
     final sameGoal = goals.toSet().length == 1;
-    final goalText = sameGoal
+    final goalText = !sets.any((s) => s.hasGoal)
+        ? (sets.length == 1 ? '1 set' : '${sets.length} sets')
+        : sameGoal
         ? '${sets.length} $times ${goals.first}'
         : goals.join(', ');
     final loadText = _loads(sets, units);

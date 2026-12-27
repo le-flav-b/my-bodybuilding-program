@@ -25,7 +25,7 @@ abstract class Workout with _$Workout {
     DateTime? restEndsAt,
     int? restTotalSeconds,
 
-    /// The session's plan as it was at start (null for an empty workout).
+    /// The session's plan as it was at start (null for a free workout).
     List<PlannedExercise>? planSnapshot,
   }) = _Workout;
   const new _();
@@ -33,6 +33,10 @@ abstract class Workout with _$Workout {
   bool get isInProgress => status == WorkoutStatus.inProgress;
   bool get isPaused => pausedAt != null;
   bool get isResting => restEndsAt != null;
+
+  /// Not started from a session: no plan, no pointer move, no "Update the
+  /// program?".
+  bool get isFree => sessionId == null;
 }
 
 /// One set of a workout: the planned snapshot and, once done, the values.
@@ -141,6 +145,10 @@ abstract class WorkoutDetail with _$WorkoutDetail {
     }
     return null;
   }
+
+  /// A set is still waiting to be done (skipped exercises don't count).
+  bool get hasSetsToDo =>
+      exercises.any((e) => !e.isSkipped && e.nextSet != null);
 
   /// Every exercise is finished (done or skipped).
   bool get isAllFinished =>

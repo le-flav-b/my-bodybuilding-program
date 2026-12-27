@@ -22,7 +22,7 @@ abstract final class Rotation {
   /// Pointer after finishing a workout.
   ///
   /// Finishing a workout started from session N points to the session after
-  /// N, even if N was not the suggested one. An empty workout
+  /// N, even if N was not the suggested one. A free workout
   /// ([finishedSessionId] null) or one whose session no longer exists leaves
   /// the pointer where it is.
   static String? afterWorkout(

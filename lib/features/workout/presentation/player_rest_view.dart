@@ -15,6 +15,7 @@ import 'package:my_bodybuilding_program/features/program/domain/plan_format.dart
 import 'package:my_bodybuilding_program/features/settings/presentation/units_providers.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout_clock.dart';
+import 'package:my_bodybuilding_program/features/workout/presentation/free_workout_actions.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_parts.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_widgets.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/up_next_sheet.dart';
@@ -147,6 +148,11 @@ class RestView extends ConsumerWidget {
               sameExercise: exercise.id == detail.currentExercise?.id,
             ),
           ],
+          if (workout.isFree)
+            if (detail.currentExercise case final current?) ...[
+              const SizedBox(height: AppSpacing.lg),
+              FreeWorkoutActions(detail: detail, exercise: current),
+            ],
         ],
       ),
     );

@@ -19,7 +19,10 @@ class ProgramController {
 
   ProgramRepository get _program => _ref.read(programRepositoryProvider);
 
-  Future<String> createSession(String name) => _program.createSession(name);
+  Future<String> createSession(
+    String name, {
+    List<PlannedExercise> plan = const [],
+  }) => _program.createSession(name, plan: plan);
 
   Future<void> renameSession(String sessionId, String name) async {
     if (name.trim().isEmpty) return;
