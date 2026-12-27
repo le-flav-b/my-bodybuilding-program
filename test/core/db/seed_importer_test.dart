@@ -79,8 +79,8 @@ void main() {
       expect(equipment, hasLength(37));
       expect(movements, hasLength(54));
       expect(exercises, hasLength(427));
-      expect(exercises.where((e) => e.image != null), hasLength(414));
-      expect(exercises.where((e) => e.endImage != null), hasLength(402));
+      expect(exercises.where((e) => e.image != null), hasLength(427));
+      expect(exercises.where((e) => e.endImage != null), hasLength(415));
       expect(exercises.where((e) => e.aliases.isNotEmpty), isNotEmpty);
       expect(muscles.first.name, 'Chest');
       expect(muscles.map((m) => m.position), List.generate(14, (i) => i));
