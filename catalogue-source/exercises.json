@@ -384,8 +384,8 @@
         "end": "images/machine_chest_press_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/lever-chest-press/",
-        "end": "https://liftmanual.com/lever-chest-press/"
+        "start": "https://www.lyfta.app/exercise/lever-chest-press-0t",
+        "end": "https://www.lyfta.app/exercise/lever-chest-press-0t"
       },
       "imageStatus": "library"
     },
@@ -658,10 +658,10 @@
         "end": "images/dumbbell_pullover_end.webp"
       },
       "imageSources": {
-        "start": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Straight-Arm_Dumbbell_Pullover",
-        "end": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Straight-Arm_Dumbbell_Pullover"
+        "start": "https://liftmanual.com/dumbbell-pullover/",
+        "end": "https://liftmanual.com/dumbbell-pullover/"
       },
-      "imageStatus": "photo"
+      "imageStatus": "library"
     },
     {
       "id": "pull_up",
@@ -709,8 +709,8 @@
         "end": "images/pull_up_end.webp"
       },
       "imageSources": {
-        "start": "https://fitnessprogramer.com/exercise/pull-up/",
-        "end": "https://fitnessprogramer.com/exercise/pull-up/"
+        "start": "https://loadmuscle.com/exercises/pull-up",
+        "end": "https://loadmuscle.com/exercises/pull-up"
       },
       "merged": {
         "rule": 1,
@@ -1593,8 +1593,8 @@
         "end": "images/skull_crusher_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/ez-barbell-lying-triceps-extension/",
-        "end": "https://liftmanual.com/ez-barbell-lying-triceps-extension/"
+        "start": "https://liftmanual.com/barbell-lying-triceps-extension/",
+        "end": "https://liftmanual.com/barbell-lying-triceps-extension/"
       },
       "imageStatus": "library"
     },
@@ -1734,8 +1734,8 @@
         "end": "images/wrist_curl_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/dumbbell-over-bench-wrist-curl/",
-        "end": "https://liftmanual.com/dumbbell-over-bench-wrist-curl/"
+        "start": "https://liftmanual.com/dumbbell-over-bench-revers-wrist-curl/",
+        "end": "https://liftmanual.com/dumbbell-over-bench-revers-wrist-curl/"
       },
       "imageStatus": "library"
     },
@@ -1766,8 +1766,8 @@
         "end": "images/reverse_wrist_curl_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/dumbbell-over-bench-revers-wrist-curl/",
-        "end": "https://liftmanual.com/dumbbell-over-bench-revers-wrist-curl/"
+        "start": "https://liftmanual.com/dumbbell-over-bench-wrist-curl/",
+        "end": "https://liftmanual.com/dumbbell-over-bench-wrist-curl/"
       },
       "imageStatus": "library"
     },
@@ -2123,7 +2123,7 @@
         "end": null
       },
       "imageSources": {
-        "start": "https://loadmuscle.com/exercises/front-plank",
+        "start": "https://fitnessprogramer.com/exercise/plank/",
         "end": null
       },
       "merged": {
@@ -3612,8 +3612,8 @@
         "end": "images/incline_machine_chest_press_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/lever-incline-chest-press/",
-        "end": "https://liftmanual.com/lever-incline-chest-press/"
+        "start": "https://liftmanual.com/leverage-incline-chest-press/",
+        "end": "https://liftmanual.com/leverage-incline-chest-press/"
       },
       "imageStatus": "library"
     },
@@ -6210,10 +6210,10 @@
         "end": "images/cable_shoulder_press_end.webp"
       },
       "imageSources": {
-        "start": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Seated_Cable_Shoulder_Press",
-        "end": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Seated_Cable_Shoulder_Press"
+        "start": "https://www.lyfta.app/exercise/lever-cable-shoulder-press-7kj",
+        "end": "https://www.lyfta.app/exercise/lever-cable-shoulder-press-7kj"
       },
-      "imageStatus": "photo"
+      "imageStatus": "library"
     },
     {
       "id": "landmine_press",
@@ -6246,8 +6246,8 @@
         "end": "images/landmine_press_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/landmine-single-arm-press/",
-        "end": "https://liftmanual.com/landmine-single-arm-press/"
+        "start": "https://liftmanual.com/landmine-press/",
+        "end": "https://liftmanual.com/landmine-press/"
       },
       "imageStatus": "library"
     },
@@ -6531,8 +6531,8 @@
         "end": "images/lean_away_lateral_raise_end.webp"
       },
       "imageSources": {
-        "start": "https://fitnessprogramer.com/exercise/leaning-single-arm-dumbbell-lateral-raise/",
-        "end": "https://fitnessprogramer.com/exercise/leaning-single-arm-dumbbell-lateral-raise/"
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
       "imageStatus": "library"
     },
@@ -6560,8 +6560,8 @@
         "end": "images/band_lateral_raise_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/band-lateral-raise/",
-        "end": "https://liftmanual.com/band-lateral-raise/"
+        "start": "https://www.lyfta.app/exercise/band-lateral-raise-721",
+        "end": "https://www.lyfta.app/exercise/band-lateral-raise-721"
       },
       "imageStatus": "library"
     },
@@ -6660,8 +6660,8 @@
         "end": "images/suspension_y_raise_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/suspender-y-lateral-raise/",
-        "end": "https://liftmanual.com/suspender-y-lateral-raise/"
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
       "imageStatus": "library"
     },
@@ -7333,8 +7333,8 @@
         "end": "images/zottman_curl_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/dumbbell-zottman-curl/",
-        "end": "https://liftmanual.com/dumbbell-zottman-curl/"
+        "start": "https://loadmuscle.com/exercises/dumbbell-zottman-curl",
+        "end": "https://loadmuscle.com/exercises/dumbbell-zottman-curl"
       },
       "imageStatus": "library"
     },
@@ -8022,8 +8022,8 @@
         "end": "images/machine_triceps_extension_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/lever-triceps-extension/",
-        "end": "https://liftmanual.com/lever-triceps-extension/"
+        "start": "https://fitnessprogramer.com/exercise/triceps-extension-machine/",
+        "end": "https://fitnessprogramer.com/exercise/triceps-extension-machine/"
       },
       "imageStatus": "library"
     },
@@ -8537,10 +8537,10 @@
         "end": "images/stability_ball_crunch_end.webp"
       },
       "imageSources": {
-        "start": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Exercise_Ball_Crunch",
-        "end": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Exercise_Ball_Crunch"
+        "start": "https://www.lyfta.app/exercise/stability-ball-crunch-7v3",
+        "end": "https://www.lyfta.app/exercise/stability-ball-crunch-7v3"
       },
-      "imageStatus": "photo"
+      "imageStatus": "library"
     },
     {
       "id": "decline_sit_up",
@@ -8877,7 +8877,7 @@
         "end": null
       },
       "imageSources": {
-        "start": "https://liftmanual.com/standing-abdominal-vacuum/",
+        "start": "https://cdn.zyloai.app/exercise/images/standing-abdominal-vacuum-5.webp",
         "end": null
       },
       "imageStatus": "library",
@@ -9290,12 +9290,12 @@
         "common gym variation (not listed in free-exercise-db or wger)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/front_rack_carry_start.webp",
+        "end": "images/front_rack_carry_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://lyftaweb.s3.us-east-2.amazonaws.com/GymvisualMP4/33981201.mp4",
+        "end": "https://lyftaweb.s3.us-east-2.amazonaws.com/GymvisualMP4/33981201.mp4"
       },
       "merged": {
         "rule": 4,
@@ -9303,7 +9303,7 @@
           "Dumbbell front rack carry"
         ]
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "box_squat",
@@ -9845,8 +9845,8 @@
         "end": "images/single_leg_press_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/sled-angled-single-leg-press/",
-        "end": "https://liftmanual.com/sled-angled-single-leg-press/"
+        "start": "https://fitnessprogramer.com/exercise/single-leg-press/",
+        "end": "https://fitnessprogramer.com/exercise/single-leg-press/"
       },
       "imageStatus": "library"
     },
@@ -9874,8 +9874,8 @@
         "end": "images/single_leg_extension_end.webp"
       },
       "imageSources": {
-        "start": "https://fitnessprogramer.com/exercise/single-leg-extension/",
-        "end": "https://fitnessprogramer.com/exercise/single-leg-extension/"
+        "start": "https://workoutguru.fit/exercises/lever-one-leg-extension-video-exercise-guide-tips-157112/",
+        "end": "https://workoutguru.fit/exercises/lever-one-leg-extension-video-exercise-guide-tips-157112/"
       },
       "imageStatus": "library"
     },
@@ -9940,8 +9940,8 @@
         "end": "images/walking_lunge_end.webp"
       },
       "imageSources": {
-        "start": "https://fitnessprogramer.com/exercise/bodyweight-walking-lunge/",
-        "end": "https://fitnessprogramer.com/exercise/bodyweight-walking-lunge/"
+        "start": "https://loadmuscle.com/exercises/walking-lunge-male",
+        "end": "https://loadmuscle.com/exercises/walking-lunge-male"
       },
       "merged": {
         "rule": 4,
@@ -10463,8 +10463,8 @@
         "end": "images/machine_hip_thrust_end.webp"
       },
       "imageSources": {
-        "start": "https://fitnessprogramer.com/exercise/hip-thrust-machine/",
-        "end": "https://fitnessprogramer.com/exercise/hip-thrust-machine/"
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
       "imageStatus": "library"
     },
@@ -10662,8 +10662,8 @@
         "end": "images/reverse_hyperextension_end.webp"
       },
       "imageSources": {
-        "start": "https://fitnessprogramer.com/exercise/reverse-hyperextension-machine/",
-        "end": "https://fitnessprogramer.com/exercise/reverse-hyperextension-machine/"
+        "start": "https://www.lyfta.app/exercise/lever-reverse-hyperextension-6px",
+        "end": "https://www.lyfta.app/exercise/lever-reverse-hyperextension-6px"
       },
       "imageStatus": "library"
     },
@@ -11136,14 +11136,14 @@
         "Gym visual (image only)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/tibialis_raise_start.webp",
+        "end": "images/tibialis_raise_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://exercises.loadmuscle.com/gifs/720/8536.webp",
+        "end": "https://exercises.loadmuscle.com/gifs/720/8536.webp"
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "sled_push",
@@ -11240,10 +11240,10 @@
         "end": "images/backward_sled_drag_end.webp"
       },
       "imageSources": {
-        "start": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Backward_Drag",
-        "end": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Backward_Drag"
+        "start": "https://workoutguru.fit/exercises/power-sled-rear-drag-version-2-video-exercise-guide-tips-519312/",
+        "end": "https://workoutguru.fit/exercises/power-sled-rear-drag-version-2-video-exercise-guide-tips-519312/"
       },
-      "imageStatus": "photo"
+      "imageStatus": "library"
     },
     {
       "id": "sled_row",
@@ -11273,8 +11273,8 @@
         "end": "images/sled_row_end.webp"
       },
       "imageSources": {
-        "start": "https://loadmuscle.com/exercises/power-sled-pull-row",
-        "end": "https://loadmuscle.com/exercises/power-sled-pull-row"
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
       "imageStatus": "library"
     },
@@ -12073,8 +12073,8 @@
         "end": "images/stability_ball_push_up_end.webp"
       },
       "imageSources": {
-        "start": "https://fitnessprogramer.com/exercise/stability-ball-decline-push-up/",
-        "end": "https://fitnessprogramer.com/exercise/stability-ball-decline-push-up/"
+        "start": "https://www.lyfta.app/exercise/narrow-push-up-on-exercise-ball-7w7",
+        "end": "https://www.lyfta.app/exercise/narrow-push-up-on-exercise-ball-7w7"
       },
       "imageStatus": "library"
     },
@@ -12402,8 +12402,8 @@
         "end": "images/typewriter_pull_up_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/side-to-side-chin/",
-        "end": "https://liftmanual.com/side-to-side-chin/"
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
       "imageStatus": "library"
     },
@@ -12471,8 +12471,8 @@
         "end": "images/one_arm_chin_up_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/one-arm-chin-up/",
-        "end": "https://liftmanual.com/one-arm-chin-up/"
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
       "imageStatus": "library"
     },
@@ -12503,8 +12503,8 @@
         "end": "images/sternum_chin_up_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/gironda-sternum-chin/",
-        "end": "https://liftmanual.com/gironda-sternum-chin/"
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
       "imageStatus": "library"
     },
@@ -12595,14 +12595,14 @@
         "Gym visual (image only)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/towel_pull_up_start.webp",
+        "end": "images/towel_pull_up_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "kipping_pull_up",
@@ -12629,14 +12629,14 @@
         "Gym visual (image only)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/kipping_pull_up_start.webp",
+        "end": "images/kipping_pull_up_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "scapular_pull_up",
@@ -12771,7 +12771,7 @@
         "end": null
       },
       "imageSources": {
-        "start": "https://liftmanual.com/dip-hold/",
+        "start": "https://loadmuscle.com/exercises/triceps-dip",
         "end": null
       },
       "imageStatus": "library",
@@ -12895,10 +12895,10 @@
         "end": "images/ez_bar_spider_curl_end.webp"
       },
       "imageSources": {
-        "start": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Spider_Curl",
-        "end": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Spider_Curl"
+        "start": "https://www.lyfta.app/exercise/ez-barbell-spider-curl-74v",
+        "end": "https://www.lyfta.app/exercise/ez-barbell-spider-curl-74v"
       },
-      "imageStatus": "photo"
+      "imageStatus": "library"
     },
     {
       "id": "ez_bar_upright_row",
@@ -13053,14 +13053,14 @@
         "Gym visual (image only)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/safety_squat_bar_split_squat_start.webp",
+        "end": "images/safety_squat_bar_split_squat_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "swiss_bar_bench_press",
@@ -13088,14 +13088,14 @@
         "Gym visual (image only)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/swiss_bar_bench_press_start.webp",
+        "end": "images/swiss_bar_bench_press_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "swiss_bar_overhead_press",
@@ -13121,14 +13121,14 @@
         "Gym visual (image only)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/swiss_bar_overhead_press_start.webp",
+        "end": "images/swiss_bar_overhead_press_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "swiss_bar_skull_crusher",
@@ -13152,14 +13152,14 @@
         "Gym visual (image only)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/swiss_bar_skull_crusher_start.webp",
+        "end": "images/swiss_bar_skull_crusher_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "cambered_bar_squat",
@@ -13187,14 +13187,14 @@
         "Gym visual (image only)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/cambered_bar_squat_start.webp",
+        "end": "images/cambered_bar_squat_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "barbell_hack_squat",
@@ -13517,8 +13517,8 @@
         "end": "images/shrimp_squat_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/shrimp-squat/",
-        "end": "https://liftmanual.com/shrimp-squat/"
+        "start": "https://workoutguru.fit/exercises/shrimp-squat-male-video-exercise-guide-tips-582912/",
+        "end": "https://workoutguru.fit/exercises/shrimp-squat-male-video-exercise-guide-tips-582912/"
       },
       "imageStatus": "library"
     },
@@ -13802,8 +13802,8 @@
         "end": "images/frog_pump_end.webp"
       },
       "imageSources": {
-        "start": "https://liftmanual.com/bodyweight-frog-pump/",
-        "end": "https://liftmanual.com/bodyweight-frog-pump/"
+        "start": "https://liftmanual.com/bodyweight-frog-hip-thrust/",
+        "end": "https://liftmanual.com/bodyweight-frog-hip-thrust/"
       },
       "merged": {
         "rule": 4,
@@ -13874,8 +13874,8 @@
         "end": "images/fire_hydrant_end.webp"
       },
       "imageSources": {
-        "start": "https://fitnessprogramer.com/exercise/fire-hydrant/",
-        "end": "https://fitnessprogramer.com/exercise/fire-hydrant/"
+        "start": "https://workoutguru.fit/exercises/kneeling-single-kickback-fire-hydrant-male-video-exercise-guide-tips-737512/",
+        "end": "https://workoutguru.fit/exercises/kneeling-single-kickback-fire-hydrant-male-video-exercise-guide-tips-737512/"
       },
       "merged": {
         "rule": 1,
@@ -13947,14 +13947,14 @@
         "Gym visual (image only)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/front_foot_elevated_split_squat_start.webp",
+        "end": "images/front_foot_elevated_split_squat_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://www.lyfta.app/exercise/dumbbell-split-squat-front-foot-elevanted-83o",
+        "end": "https://www.lyfta.app/exercise/dumbbell-split-squat-front-foot-elevanted-83o"
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "smith_machine_bulgarian_split_squat",
@@ -14011,14 +14011,14 @@
         "Gym visual (image only)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/smith_machine_reverse_lunge_start.webp",
+        "end": "images/smith_machine_reverse_lunge_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://www.strongermobileapp.com/gifs/smith_machine_lunge.gif",
+        "end": "https://www.strongermobileapp.com/gifs/smith_machine_lunge.gif"
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "trap_bar_farmers_walk",
@@ -14079,8 +14079,8 @@
         "end": "images/band_woodchop_end.webp"
       },
       "imageSources": {
-        "start": "https://fitnessprogramer.com/exercise/twist-down-up-with-resistance-band/",
-        "end": "https://fitnessprogramer.com/exercise/twist-down-up-with-resistance-band/"
+        "start": "https://fitliferegime.com/wp-content/uploads/2023/10/Resistance-Band-Wood-Chopper.jpg",
+        "end": "https://fitliferegime.com/wp-content/uploads/2023/10/Resistance-Band-Wood-Chopper.jpg"
       },
       "imageStatus": "library"
     },
@@ -14163,14 +14163,14 @@
         "Gym visual (image only)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/ez_bar_front_raise_start.webp",
+        "end": "images/ez_bar_front_raise_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://www.lyfta.app/exercise/ez-bar-front-twist-raise-95m",
+        "end": "https://www.lyfta.app/exercise/ez-bar-front-twist-raise-95m"
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "band_pallof_press",
@@ -14346,14 +14346,14 @@
         "Gym visual (image only)"
       ],
       "images": {
-        "start": null,
-        "end": null
+        "start": "images/barbell_kickstand_romanian_deadlift_start.webp",
+        "end": "images/barbell_kickstand_romanian_deadlift_end.webp"
       },
       "imageSources": {
-        "start": null,
-        "end": null
+        "start": "https://gemini.google.com/",
+        "end": "https://gemini.google.com/"
       },
-      "imageStatus": "missing"
+      "imageStatus": "library"
     },
     {
       "id": "smith_machine_behind_the_back_shrug",
