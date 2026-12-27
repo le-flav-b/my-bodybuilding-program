@@ -13,6 +13,12 @@ The pre-filled exercise catalogue the app imports on first launch and after upda
 
 Import rules (seed_key, `user_modified`, deleted rows never re-created) are in Notion > Data & Sync > "Pre-filled catalogue (seed)".
 
+## Seed version 3 (v1.0.8)
+
+Built from the second export of the catalogue review (`catalogue-source/`, exported 2026-12-27): the images reviewed since v1.0.5, nothing else. **98 exercises** got new images: 85 got new pictures under the same file names (157 files replaced) and the 13 that had none got a start and an end image (26 files added); no file was removed. Now **427 exercises, 842 images**: every exercise has a start image, 415 also an end image (the 12 static holds have a start image only). Keys, names, descriptions, muscles, equipment, movements and aliases are the same as in version 2; `key_map.json` and `shipped_keys.json` did not change.
+
+On the phone, an exercise row stores only the file name (`seed:<key>_start.webp`), so the 85 replaced pictures show wherever the bundled picture is used, and the 13 new image references are written to the exercises I never edited. Exercises I edited and my own photos are left as they are (Notion > Data & Sync > Images). `test/core/db/seed_images_update_test.dart` imports seed v3 over a seed v2 database (`test/fixtures/seed_v2_catalogue.json`) to check it.
+
 ## Seed version 2 (v1.0.5)
 
 Built from the catalogue review (`catalogue-source/`, exported 2026-12-10): **427 exercises, 54 movements, 37 equipment, 14 muscles, 816 images** (414 exercises with a start image, 402 of them with an end image; 12 static holds have a start image only; 13 have no image yet). Seed version 1 (82 exercises) is retired and its keys are not kept: the app had never been used and is reinstalled clean.
@@ -33,7 +39,7 @@ Full rule: Notion > Technical > "Seed keys". In short:
 ## Build
 
 ```bash
-python3 -I tools/seed/build_seed.py --version 2
+python3 -I tools/seed/build_seed.py --version 3
 ```
 
 ```bash
@@ -47,24 +53,5 @@ The build stops if two exercises would get the same key (make the names distinct
 1. Update `catalogue-source/` (or edit `catalogue.json` directly for a small fix). Never remove or rename a shipped key; to retire an exercise from the catalogue, the decision has to be made in Notion first.
 2. A new exercise gets its key from the rule (the build does it). A new muscle, equipment or movement too.
 3. Changing the content of an already-shipped exercise is allowed: the app updates it only if the user never edited it (name, description, measure, muscles, movement, equipment, aliases, images).
+   A new picture under the same file name (`<key>_start.webp`) shows wherever the bundled picture is used, edited exercise or not, since rows store only the file name; the user's own photos are never touched.
 4. Bump the version (`--version N`), run the build and `validate.py`, then commit `catalogue.json`, the images, `key_map.json` and `shipped_keys.json` together.
-
-## Exercises still without an image (13)
-
-The app shows the placeholder of the first primary muscle.
-
-| Key | Name |
-|---|---|
-| `loaded_carry_kettlebell_front_rack` | Front rack carry |
-| `calf_raise_bodyweight_tibialis` | Tibialis raise |
-| `pull_up_pull_up_bar_towel` | Towel pull-up |
-| `pull_up_pull_up_bar_kipping` | Kipping pull-up |
-| `lunge_safety_squat_bar_split` | Safety squat bar split squat |
-| `bench_press_swiss_multi_grip_bar` | Swiss bar bench press |
-| `shoulder_press_swiss_multi_grip_bar_overhead` | Swiss bar overhead press |
-| `triceps_extension_swiss_multi_grip_bar_skull_crusher` | Swiss bar skull crusher |
-| `squat_cambered_bar` | Cambered bar squat |
-| `lunge_dumbbell_front_foot_elevated_split_squat` | Dumbbell front-foot-elevated split squat |
-| `lunge_smith_machine_reverse` | Smith machine reverse lunge |
-| `front_raise_ez_bar` | EZ-bar front raise |
-| `deadlift_barbell_kickstand_romanian` | Barbell kickstand Romanian deadlift |
