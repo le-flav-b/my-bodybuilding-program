@@ -8,7 +8,7 @@ import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
 @DataClassName('WorkoutRow')
 @TableIndex(name: 'workouts_status_started', columns: {#status, #startedAt})
 class Workouts extends Table with SyncedTable {
-  /// The session it was started from; null for an empty workout. Not a
+  /// The session it was started from; null for a free workout. Not a
   /// foreign key on purpose: history survives the deletion of the session.
   TextColumn get sessionId => text().nullable()();
   TextColumn get sessionName => text()();

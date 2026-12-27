@@ -89,7 +89,10 @@ class PlayerHeader extends ConsumerWidget {
                   style: context.text.titleLarge!.copyWith(fontSize: 18),
                 ),
                 Text(
-                  Strings.elapsedAndLeft(elapsed, left),
+                  // No plan, no estimate of what is left.
+                  detail.workout.isFree
+                      ? elapsed
+                      : Strings.elapsedAndLeft(elapsed, left),
                   style: context.text.bodyMedium!.copyWith(
                     fontFeatures: AppTheme.tabular,
                   ),
@@ -885,7 +888,9 @@ class _CurrentSetCardState extends ConsumerState<CurrentSetCard> {
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
-              final targetLabel = Strings.target(targetText);
+              final targetLabel = t.hasGoal || t.hasLoad
+                  ? Strings.target(targetText)
+                  : Strings.noTarget;
               final targetStyle = context.text.titleMedium!.copyWith(
                 fontFeatures: AppTheme.tabular,
               );

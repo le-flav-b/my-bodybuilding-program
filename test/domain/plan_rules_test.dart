@@ -112,6 +112,30 @@ void main() {
       expect(PlanFormat.summary(const [], unitLookup), 'No sets');
     });
 
+    test('a set that aims for nothing (free workout, never done)', () {
+      const none = SetTarget();
+      const loadOnly = SetTarget(load: 40, unitId: 'kg');
+      expect(none.hasGoal, isFalse);
+      expect(const SetTarget(isMax: true).hasGoal, isTrue);
+      expect(PlanFormat.goal(none), 'no target');
+      expect(PlanFormat.summary(const [none], unitLookup), '1 set');
+      expect(PlanFormat.summary(const [none, none], unitLookup), '2 sets');
+      expect(
+        PlanFormat.summary(const [loadOnly, loadOnly], unitLookup),
+        '2 sets · 40 kg',
+      );
+      expect(
+        PlanFormat.set(
+          reps: null,
+          seconds: null,
+          loadValue: 40,
+          unitId: 'kg',
+          units: unitLookup,
+        ),
+        '40 kg',
+      );
+    });
+
     test('a logged set', () {
       expect(
         PlanFormat.set(

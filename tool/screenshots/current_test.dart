@@ -39,7 +39,7 @@ enum _Data {
   rich,
 }
 
-/// Renders every screen of the current app (v1.0.7) and its main states in
+/// Renders every screen of the current app (v1.0.9) and its main states in
 /// light and dark, named `<screen>_<state>_<theme>.png` as in
 /// `design/screens/`. Run with
 /// `flutter test tool/screenshots/current_test.dart`.
@@ -280,6 +280,46 @@ void main() {
       await tester.tap(find.text(Strings.done));
       await app.settle(tester);
       await shot(tester, 'today_after-workout');
+    });
+
+    testWidgets('free workout ($theme)', (tester) async {
+      final (app, _, _) = await start(tester, _Data.recent);
+      Future<void> tap(Finder finder) async {
+        await reveal(tester, finder);
+        await tester.tap(finder);
+        await app.settle(tester);
+      }
+
+      Future<void> add(String name) async {
+        await tap(find.text(Strings.addExercise));
+        await tester.enterText(find.byType(TextField).last, name);
+        await app.settle(tester);
+        await tap(find.text(name).last);
+      }
+
+      await tap(find.text(Strings.freeWorkout));
+      await shot(tester, 'player_free-empty');
+      await add('Barbell bench press');
+      app.clock.advance(const Duration(minutes: 2));
+      await tester.pump(const Duration(seconds: 1));
+      await reveal(tester, find.text(Strings.addExercise));
+      await app.settle(tester);
+      await shot(tester, 'player_free');
+      await tap(find.text(Strings.done));
+      app.clock.advance(const Duration(seconds: 25));
+      await tester.pump(const Duration(seconds: 1));
+      await app.settle(tester);
+      await shot(tester, 'player_free-resting');
+      await tap(find.text(Strings.skip));
+      await reveal(tester, find.text(Strings.finishWorkout));
+      await app.settle(tester);
+      await shot(tester, 'player_free-next');
+      await add('EZ-bar skull crusher');
+      await tap(find.text(Strings.done));
+      app.clock.advance(const Duration(minutes: 9));
+      await tap(find.text(Strings.skip));
+      await tap(find.text(Strings.finishWorkout));
+      await shot(tester, 'summary_free');
     });
 
     // -------------------------------------------------------------- Program

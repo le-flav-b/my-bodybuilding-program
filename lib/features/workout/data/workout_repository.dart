@@ -7,6 +7,7 @@ import 'package:my_bodybuilding_program/core/utils/clock.dart';
 import 'package:my_bodybuilding_program/core/utils/ids.dart';
 import 'package:my_bodybuilding_program/features/program/data/program_repository.dart';
 import 'package:my_bodybuilding_program/features/program/domain/set_target.dart';
+import 'package:my_bodybuilding_program/features/workout/domain/free_workout.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/plan_diff.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout_clock.dart';
@@ -70,7 +71,7 @@ class WorkoutRepository {
   // ------------------------------------------------------------------ start
 
   /// Starts a workout by copying [exercises] (the session's plan, possibly
-  /// edited in the preview). [sessionId] is null for an empty workout.
+  /// edited in the preview). [sessionId] is null for a free workout.
   /// [planSnapshot] is the session's untouched plan, kept to list the
   /// changes at the end.
   Future<String> startWorkout({
@@ -182,7 +183,8 @@ class WorkoutRepository {
 
   /// Logs a set as done with the given values, written to disk at once.
   /// Starts the rest of its exercise unless the whole workout is finished
-  /// or [startRest] is false.
+  /// (a free workout has no plan to finish: another set may follow) or
+  /// [startRest] is false.
   Future<void> logSet(
     String setId, {
     int? reps,
@@ -218,7 +220,9 @@ class WorkoutRepository {
       }
       final detail = await _load(workout);
       final rest =
-          startRest && !detail.isAllFinished && exercise.restSeconds > 0;
+          startRest &&
+          (detail.workout.isFree || !detail.isAllFinished) &&
+          exercise.restSeconds > 0;
       await _db.historyDao.patch(
         _db.workouts,
         workout.id,
@@ -278,12 +282,17 @@ class WorkoutRepository {
   }
 
   /// Adds a set to an exercise, copying the previous one (with the load
-  /// actually used when it is already done). Returns the new set id.
+  /// actually used when it is already done). A free workout copies the
+  /// previous set as it was done (see [FreeWorkout.nextSet]). Returns the
+  /// new set id.
   Future<String> addSet(String workoutExerciseId, {SetTarget? target}) async {
     final now = _clock();
     return await _db.transaction(() async {
       final sets = await _db.historyDao.setsOf([workoutExerciseId]);
       var next = target;
+      if (next == null && await _isInFreeWorkout(workoutExerciseId)) {
+        next = FreeWorkout.nextSet(sets.isEmpty ? null : _set(sets.last));
+      }
       if (next == null && sets.isNotEmpty) {
         final last = sets.last;
         next = SetTarget(
@@ -304,6 +313,15 @@ class WorkoutRepository {
       await _refreshExerciseStatus(workoutExerciseId, now);
       return id;
     });
+  }
+
+  Future<bool> _isInFreeWorkout(String workoutExerciseId) async {
+    final exercise = await _db.historyDao.workoutExerciseById(
+      workoutExerciseId,
+    );
+    if (exercise == null) return false;
+    final workout = await _db.historyDao.workoutById(exercise.workoutId);
+    return workout != null && workout.sessionId == null;
   }
 
   /// Removes a set (it can be brought back with [restoreSet]).
@@ -615,7 +633,16 @@ class WorkoutRepository {
         _clock(),
       );
 
-  // ------------------------------------------------------------------ notes
+  // ------------------------------------------------------- name and notes
+
+  /// Names a workout in the history (free workout, on the summary).
+  Future<void> setWorkoutName(String workoutId, String name) =>
+      _db.historyDao.patch(
+        _db.workouts,
+        workoutId,
+        WorkoutsCompanion(sessionName: Value(name.trim())),
+        _clock(),
+      );
 
   /// The workout note (summary, workout detail). The per-exercise
   /// `workout_exercises.notes` column is no longer written (v1.0.6).

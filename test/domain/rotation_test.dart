@@ -35,7 +35,7 @@ void main() {
       expect(Rotation.afterWorkout(loop, 'legs', 'push'), 'pull');
     });
 
-    test('an empty workout does not move the pointer', () {
+    test('a free workout does not move the pointer', () {
       expect(Rotation.afterWorkout(loop, 'pull', null), 'pull');
     });
 

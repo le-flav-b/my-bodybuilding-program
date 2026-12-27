@@ -90,15 +90,87 @@ void main() {
       },
     );
 
-    test('an empty workout has no session and no exercises', () async {
+    test('a free workout has no session and no exercises', () async {
       final id = await env.workouts.startWorkout(
-        sessionName: 'Empty workout',
+        sessionName: 'Free workout',
         exercises: const [],
       );
       final d = await detail(id);
       expect(d.workout.sessionId, isNull);
       expect(d.exercises, isEmpty);
       expect(d.workout.planSnapshot, isNull);
+    });
+
+    group('free workout', () {
+      late String id;
+      late String exerciseId;
+
+      setUp(() async {
+        id = await env.workouts.startWorkout(
+          sessionName: 'Free workout',
+          exercises: const [],
+        );
+        exerciseId = await env.workouts.addExercise(
+          id,
+          PlannedExercise(
+            exerciseId: bench,
+            restSeconds: 90,
+            sets: const [benchTarget],
+          ),
+        );
+      });
+
+      test('rests after its only set, though nothing is left', () async {
+        final d = await detail(id);
+        expect(d.workout.isFree, isTrue);
+        await env.workouts.logSet(
+          d.exercises.single.sets.single.id,
+          reps: 9,
+          load: 42.5,
+          unitId: kgId,
+        );
+        final after = await detail(id);
+        expect(after.hasSetsToDo, isFalse);
+        expect(after.workout.isResting, isTrue);
+        expect(
+          after.workout.restEndsAt,
+          env.clock.now.add(const Duration(seconds: 90)),
+        );
+      });
+
+      test('Add set copies the previous set as done', () async {
+        final first = (await detail(id)).exercises.single.sets.single;
+        // Not done yet: its target.
+        final second = await env.workouts.addSet(exerciseId);
+        expect(
+          (await detail(id)).exercises.single.sets.last.target,
+          benchTarget,
+        );
+        await env.workouts.logSet(first.id, reps: 9, load: 42.5, unitId: kgId);
+        await env.workouts.logSet(second, reps: 7, load: 45, unitId: kgId);
+        await env.workouts.addSet(exerciseId);
+        final sets = (await detail(id)).exercises.single.sets;
+        expect(sets, hasLength(3));
+        expect(
+          sets.last.target,
+          const SetTarget(reps: 7, load: 45, unitId: kgId),
+        );
+      });
+
+      test('can be renamed', () async {
+        await env.logEverything(id);
+        await env.workouts.finish(id);
+        await env.workouts.setWorkoutName(id, ' Chest day ');
+        expect((await detail(id)).workout.sessionName, 'Chest day');
+        final summaries = await env.history.getWorkoutSummaries();
+        expect(summaries.single.sessionName, 'Chest day');
+      });
+    });
+
+    test('a session workout does not rest after its last set', () async {
+      final id = await env.startFromSession(pull);
+      await env.logEverything(id);
+      expect((await detail(id)).workout.isResting, isFalse);
     });
 
     test('only one workout can be in progress', () async {
@@ -429,10 +501,10 @@ void main() {
       expect((await env.program.getOverview()).nextSessionId, push);
     });
 
-    test('an empty workout does not move the pointer', () async {
+    test('a free workout does not move the pointer', () async {
       await env.program.setNextSession(pull);
       final id = await env.workouts.startWorkout(
-        sessionName: 'Empty workout',
+        sessionName: 'Free workout',
         exercises: [
           WorkoutDraftExercise(
             fromPlan: false,

@@ -393,7 +393,7 @@ abstract final class Strings {
   static const String neverDone = 'never done';
   static const String start = 'Start';
   static const String otherSession = 'Other session';
-  static const String emptyWorkout = 'Empty';
+  static const String freeWorkout = 'Free workout';
   static const String skip = 'Skip';
   static String skipped(String name) => '$name skipped';
   static String thisWeek(int done, int target) => 'This week · $done / $target';
@@ -444,6 +444,7 @@ abstract final class Strings {
   static const String changeUnit = 'Change unit';
   static String target(String value) => 'Target $value';
   static String lastShort(String value) => 'last $value';
+  static const String noTarget = 'No target';
   static String lastLong(String value) => 'Last $value';
   static const String nextExercise = 'Next exercise';
   static const String lastExercise = 'Last exercise of the workout';
@@ -579,4 +580,10 @@ abstract final class Strings {
   static const String workoutNote = 'Workout note';
   static const String workoutNoteHint = 'Felt strong, shoulder OK…';
   static const String nextSessionLabel = 'Next session:';
+  static String freeWorkoutName(List<String> muscles) =>
+      muscles.isEmpty ? freeWorkout : '$freeWorkout · ${muscles.join(', ')}';
+  static const String workoutName = 'Workout name';
+  static const String saveAsSession = 'Save as a new session';
+  static const String savedAsSession = 'Saved as a new session';
+  static String addedToProgram(String name) => '$name added to the program';
 }

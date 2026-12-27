@@ -16,6 +16,7 @@ import 'package:my_bodybuilding_program/features/program/domain/plan_format.dart
 import 'package:my_bodybuilding_program/features/progress/presentation/history_providers.dart';
 import 'package:my_bodybuilding_program/features/settings/presentation/settings_providers.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
+import 'package:my_bodybuilding_program/features/workout/presentation/free_workout_actions.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_parts.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_widgets.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/workout_flows.dart';
@@ -234,7 +235,10 @@ class _TimedExerciseViewState extends ConsumerState<TimedExerciseView> {
                 onDone: (values) => widget.onLog(exercise, next, values),
                 onStart: (values) => _start(next, values),
               ),
-            AddSetButton(exercise: exercise),
+            if (widget.detail.workout.isFree)
+              FreeWorkoutActions(detail: widget.detail, exercise: exercise)
+            else
+              AddSetButton(exercise: exercise),
           ] else
             _running(context),
         ],

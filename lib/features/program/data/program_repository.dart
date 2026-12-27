@@ -59,8 +59,12 @@ class ProgramRepository {
     return _plan(session, exercises, sets);
   }
 
-  /// Appends a session to the loop. The first one becomes the next session.
-  Future<String> createSession(String name) async {
+  /// Appends a session to the loop, with its [plan] if any. The first one
+  /// becomes the next session.
+  Future<String> createSession(
+    String name, {
+    List<PlannedExercise> plan = const [],
+  }) async {
     final id = _newId();
     final now = _clock();
     await _db.transaction(() async {
@@ -75,6 +79,7 @@ class ProgramRepository {
         ),
         now,
       );
+      if (plan.isNotEmpty) await savePlan(id, plan);
       if (sessions.isEmpty) await _setPointer(id, now);
     });
     return id;

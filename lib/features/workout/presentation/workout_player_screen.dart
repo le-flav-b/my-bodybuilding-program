@@ -6,7 +6,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_bodybuilding_program/app/router.dart';
 import 'package:my_bodybuilding_program/app/strings.dart';
-import 'package:my_bodybuilding_program/app/theme/app_colors.dart';
 import 'package:my_bodybuilding_program/app/theme/app_tokens.dart';
 import 'package:my_bodybuilding_program/app/widgets/big_button.dart';
 import 'package:my_bodybuilding_program/app/widgets/empty_state.dart';
@@ -16,6 +15,7 @@ import 'package:my_bodybuilding_program/features/catalogue/presentation/catalogu
 import 'package:my_bodybuilding_program/features/progress/domain/bests.dart';
 import 'package:my_bodybuilding_program/features/settings/presentation/settings_providers.dart';
 import 'package:my_bodybuilding_program/features/workout/domain/workout.dart';
+import 'package:my_bodybuilding_program/features/workout/presentation/free_workout_actions.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_overlays.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_parts.dart';
 import 'package:my_bodybuilding_program/features/workout/presentation/player_rest_view.dart';
@@ -128,8 +128,7 @@ class _WorkoutPlayerScreenState extends ConsumerState<WorkoutPlayerScreen> {
                 ),
                 SegmentBar(detail: detail),
                 Expanded(child: _content(detail)),
-                if (detail.exercises.isNotEmpty && !detail.isAllFinished)
-                  NextExerciseFooter(detail: detail),
+                if (_showsFooter(detail)) NextExerciseFooter(detail: detail),
               ],
             ),
             if (detail.workout.isPaused) PausedOverlay(detail: detail),
@@ -145,13 +144,24 @@ class _WorkoutPlayerScreenState extends ConsumerState<WorkoutPlayerScreen> {
     );
   }
 
+  /// A free workout has no "last exercise": its footer only shows when
+  /// another exercise is waiting.
+  bool _showsFooter(WorkoutDetail detail) {
+    final current = detail.currentExercise;
+    if (current == null || detail.isAllFinished) return false;
+    return !detail.workout.isFree ||
+        detail.nextUnfinishedAfter(current.id) != null;
+  }
+
   Widget _content(WorkoutDetail detail) {
     final current = detail.currentExercise;
     if (detail.exercises.isEmpty || current == null) {
       return _NoExercises(detail: detail);
     }
     if (detail.workout.isResting) return RestView(detail: detail);
-    if (detail.isAllFinished) return _AllDone(detail: detail);
+    if (detail.isAllFinished && !detail.workout.isFree) {
+      return _AllDone(detail: detail);
+    }
     final measure = ref.watch(
       exercisesByIdProvider.select((m) => m[current.exerciseId]?.measure),
     );
@@ -227,7 +237,10 @@ class _RepsExerciseView extends ConsumerWidget {
                 isRecord: records.contains(set.id),
               ),
           const SizedBox(height: AppSpacing.xs),
-          AddSetButton(exercise: exercise),
+          if (detail.workout.isFree)
+            FreeWorkoutActions(detail: detail, exercise: exercise)
+          else
+            AddSetButton(exercise: exercise),
         ],
       ),
     );
@@ -286,13 +299,10 @@ class _NoExercises extends ConsumerWidget {
           icon: Symbols.fitness_center_rounded,
           title: Strings.noExercisesInWorkout,
           body: Strings.noExercisesInWorkoutBody,
-          action: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: context.colors.primary,
-            ),
+          action: BigButton(
+            icon: Symbols.add_rounded,
+            label: Strings.addExercise,
             onPressed: () => unawaited(addExerciseFlow(context, ref, detail)),
-            icon: const Icon(Symbols.add_rounded),
-            label: const Text(Strings.addExercise),
           ),
         ),
       ),

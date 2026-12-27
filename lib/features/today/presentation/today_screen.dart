@@ -59,10 +59,16 @@ class TodayScreen extends ConsumerWidget {
           title: Strings.todayWelcomeTitle,
           body: Strings.todayWelcomeBody,
           largeTitle: true,
-          action: BigButton(
-            icon: Symbols.add_rounded,
-            label: Strings.todayCreateFirstSession,
-            onPressed: () => createSessionFlow(context, ref),
+          action: Column(
+            children: [
+              BigButton(
+                icon: Symbols.add_rounded,
+                label: Strings.todayCreateFirstSession,
+                onPressed: () => createSessionFlow(context, ref),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              const _FreeWorkoutButton(),
+            ],
           ),
         ),
       );
@@ -101,8 +107,13 @@ class TodayScreen extends ConsumerWidget {
             _ResumeBanner(detail: workout),
             const SizedBox(height: AppSpacing.md),
             _UpNextCard(detail: workout),
-          ] else if (overview.nextSession case final next?)
-            _SessionCard(overview: overview, next: next),
+          ] else ...[
+            if (overview.nextSession case final next?) ...[
+              _SessionCard(overview: overview, next: next),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            const _FreeWorkoutButton(expand: true),
+          ],
           const SizedBox(height: AppSpacing.md),
           _WeekCard(summaries: summaries, now: now),
           if (last != null && workout == null) ...[
@@ -127,14 +138,34 @@ class TodayScreen extends ConsumerWidget {
   }
 }
 
-/// Starts an empty workout and opens its list view to add exercises.
-Future<void> startEmptyWorkout(BuildContext context, WidgetRef ref) async {
+/// Starts a free workout and opens the player to add exercises.
+Future<void> startFreeWorkout(BuildContext context, WidgetRef ref) async {
   if (ref.read(activeWorkoutProvider).value != null) {
     showAppSnackBar(context, Strings.workoutAlreadyRunning);
     return;
   }
-  await ref.read(workoutControllerProvider).startEmpty();
-  if (context.mounted) unawaited(context.push(Routes.workoutList));
+  await ref.read(workoutControllerProvider).startFree();
+  if (context.mounted) unawaited(context.push(Routes.workout));
+}
+
+/// "Free workout": always on Today, unless a workout is in progress.
+class _FreeWorkoutButton extends ConsumerWidget {
+  const new({this.expand = false});
+
+  /// Take the full available width.
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => FilledButton.icon(
+    style: AppTheme.tonal(context.colors).copyWith(
+      minimumSize: WidgetStatePropertyAll(
+        Size(expand ? double.infinity : 64, 56),
+      ),
+    ),
+    onPressed: () => unawaited(startFreeWorkout(context, ref)),
+    icon: const Icon(Symbols.bolt_rounded, fill: 1),
+    label: const Text(Strings.freeWorkout),
+  );
 }
 
 class _SessionCard extends ConsumerWidget {
@@ -238,11 +269,6 @@ class _SessionCard extends ConsumerWidget {
                 icon: Symbols.swap_horiz_rounded,
                 label: Strings.otherSession,
                 onPressed: () => showPickSessionSheet(context),
-              ),
-              _CardAction(
-                icon: Symbols.add_rounded,
-                label: Strings.emptyWorkout,
-                onPressed: () => startEmptyWorkout(context, ref),
               ),
               _CardAction(
                 icon: Symbols.skip_next_rounded,
