@@ -2,16 +2,17 @@
 
 Exercise catalogue as reviewed on the owner's review page, exported for the seed-import session.
 
-- **Source:** the "Exercise catalogue" review page, https://claude.ai/artifact/VLpaxKYmkyaKarquKXz8nR (private to the owner), version `1796879002-5962`.
-- **Exported:** 2026-12-10. The catalogue's own `updated` field reads 2026-12-08.
+- **Source:** the "Exercise catalogue" review page, https://claude.ai/artifact/VLpaxKYmkyaKarquKXz8nR (private to the owner), version `1798347041-3bf8`.
+- **Exported:** 2026-12-27. The catalogue's own `updated` field reads 2026-12-08.
+- **Changes:** 98 exercises with new images since the 2026-12-10 export. Their image files were replaced (191 files, 26 of them new: the 13 exercises that had no image now have a start and an end image; no file was removed), and their `imageSources` and `imageStatus` follow the page. Every other field is unchanged.
 - **Content:** 427 exercises, plus the `muscles`, `equipment` and `rules` lists, unchanged from the page.
-- **Images:** 816 WebP files, 600 px, transparent background except the 5 photos. They are the exact bytes published on the page, checked by sha256. Static holds have a start image only.
+- **Images:** 842 WebP files, 600 px, transparent background. They are the exact bytes published on the page, checked by sha256. Static holds (12) have a start image only.
 
 | imageStatus | Exercises | Meaning |
 |---|---|---|
-| `library` | 409 | 3D illustration from the exercise library (male model, except 11 with no male version) |
-| `photo` | 5 | real photo from free-exercise-db (Unlicense), background kept |
-| `missing` | 13 | no correct image found: `images.start` and `images.end` are `null` |
+| `library` | 427 | 3D illustration in the exercise-library style: from the exercise libraries, or generated with Gemini in that style for 15 exercises (their `imageSources` point to gemini.google.com) |
+
+The `photo` (5) and `missing` (13) statuses of the 2026-12-10 export no longer occur: those exercises now have library-style images.
 
 ## Layout
 
